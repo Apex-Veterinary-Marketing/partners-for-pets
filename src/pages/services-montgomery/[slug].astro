@@ -1,0 +1,68 @@
+---
+// /services-montgomery/<slug> — exact replica of the live Webflow "Services
+// Montgomery Template", written from ported samples
+// (client-docs/samples/services-montgomery_*.astro). Differs from the Pike Road
+// template the way live does:
+//   - header: plain h1, a "Schedule Now" button, the cover <img> (empty and
+//     hidden when the service has none)
+//   - sidebar: plain-text links (Custom Name, else name) to the Montgomery
+//     services flagged "Show on Sidebar Menu", oldest first; "All Services"
+//     goes to /services; the DOG when this service is on the sidebar, the cat otherwise
+//   - every content block is followed by its <img> — empty and hidden when the
+//     block has no image (blocks 1–2 class "service-content-image", 3–4 not)
+//   - then the Montgomery bottom sections (WfMontgomeryServiceBottom); the Montgomery header/footer
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import WfMontgomeryServiceBottom from "../../components/WfMontgomeryServiceBottom.astro";
+import { getCollection } from "astro:content";
+import { getSiteInfo } from "../../lib/data/site";
+import { withTrackingPhone } from "../../lib/utils/phone";
+
+export async function getStaticPaths() {
+  const services = await getCollection("servicesMontgomery");
+  return services.map((service) => ({ params: { slug: service.id }, props: { service, services } }));
+}
+
+const { service, services } = Astro.props;
+const site = await getSiteInfo();
+const d = service.data;
+const time = (s: typeof service) => s.data.createdOn?.valueOf() ?? 0;
+const sidebar = services.filter((s) => s.data.showOnSidebarMenu).sort((a, b) => time(a) - time(b));
+const blocks = [0, 1, 2, 3].map((i) => d.contentBlocks[i] ?? { body: "", image: undefined });
+const label = (s: typeof service) => s.data.customName || s.data.name;
+const BOOKING = "https://olsr1.covetrus.com/#?AID=0fWHtg209LCx38ERG3TS9PRVG&cl=1&location=0";
+---
+
+<BaseLayout title={d.metaTitle || d.name} titleTemplate="full" description={d.metaDescription} contentClass="content" location="montgomery" headerScroll={false}>
+<div class="page-header">
+<div class="w-container">
+<div data-ix="up" data-ix-delay="200" data-ix-offset="20" data-ix-min="992" class="page-header-content">
+<div class="page-pre-heading">We are here to help</div>
+<h1>{d.name}</h1>
+<div class="cta-wrapper cta-wrapper-flex cta-wrapper-large">
+<a href={BOOKING} target="_blank" class="button w-inline-block">
+<div>Schedule Now</div></a></div></div></div>
+<div class="page-header-overlay"></div>
+{d.pageHeaderImage ? <img alt="" loading="lazy" src={d.pageHeaderImage.src} class="page-header-background-image" /> : <img alt="" loading="lazy" src="" class="page-header-background-image w-dyn-bind-empty" />}
+<img src="/images/site/Partners for pets-white.svg" loading="lazy" width="300" height="56" alt="" class="hero-deco-mobile" />
+<img src="/images/site/Partners for pets-white.svg" loading="lazy" width="300" height="56" alt="" class="hero-deco-desktop" />
+<div data-ix="fade-out" data-ix-delay="400" class="page-header-fade-out-block"></div></div>
+<div class="general-section">
+<div class="container w-container">
+<div class="services-content-grid">
+<div class="services-sidebar">
+<div class="services-sidebar-heading">Our Services</div>
+<div class="w-dyn-list">
+<div role="list" class="services-sidebar-grid w-dyn-items">{sidebar.map((s) => (
+<div role="listitem" class="w-dyn-item">
+<a href={`/services-montgomery/${s.id}`} aria-current={s.id === service.id ? "page" : undefined} class:list={["services-sidebar-link", s.id === service.id && "w--current"]}>{label(s)}</a></div>))}</div></div>
+<div class="mt-1">
+<a href="/services" class="services-sidebar-link">All Services</a></div>
+{d.showOnSidebarMenu ? <img src="/images/site/dog1-200.png" loading="lazy" alt="" class="sidebar-animal dog1" /> : <img alt="" loading="lazy" src="/images/site/cat3-200.png" class="sidebar-animal cat1" />}</div>
+<div class="services-content-wrapper">{blocks.map((b, i) => (
+<Fragment>
+<div class="services-content-block">
+{b.body ? <div class="services-content-rt w-richtext" set:html={withTrackingPhone(b.body, site)}></div> : <div class="services-content-rt w-dyn-bind-empty w-richtext"></div>}</div>
+<img alt="" loading="lazy" src={b.image?.src ?? ""} class:list={["image-fluid", i < 2 && "service-content-image", !b.image && "w-dyn-bind-empty"]} />
+</Fragment>))}</div></div></div></div>
+<WfMontgomeryServiceBottom />
+</BaseLayout>

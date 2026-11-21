@@ -1,0 +1,59 @@
+---
+// A paginated Webflow Collection List (blog list, Montgomery blog, blog
+// categories), with the live URLs: Webflow pages its lists with a query string
+// (?<key>_page=N), which a static host can't serve per page, so every page is
+// rendered and the one asked for is shown on load (page 1 without JS).
+// Past the last page live shows the empty state with only "Previous" (to the
+// last page) — replicated. Markup = the live list.
+import type { CollectionEntry } from "astro:content";
+import WfBlogCard from "./WfBlogCard.astro";
+
+interface Props {
+  posts: CollectionEntry<"blog">[];
+  /** Webflow's list id in the query key (e.g. "3466fc2e" → ?3466fc2e_page=2). */
+  pageKey: string;
+  perPage?: number;
+  listClass?: string;
+  /** Card link override ("#" on the live Montgomery blog and category lists). */
+  link?: string;
+}
+const { posts, pageKey, perPage = 2, listClass = "grid-2", link } = Astro.props;
+const pages = Math.max(1, Math.ceil(posts.length / perPage));
+const pageOf = (i: number) => Math.floor(i / perPage) + 1;
+const prevIcon = '<svg class="w-pagination-previous-icon" height="12px" width="12px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" transform="translate(0, 1)"><path fill="none" stroke="currentColor" fill-rule="evenodd" d="M8 10L4 6l4-4"></path></svg>';
+const nextIcon = '<svg class="w-pagination-next-icon" height="12px" width="12px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" transform="translate(0, 1)"><path fill="none" stroke="currentColor" fill-rule="evenodd" d="M4 2l4 4-4 4"></path></svg>';
+---
+
+<div class="blog-posts w-dyn-list" data-paged={pageKey} data-pages={pages}>
+{posts.length > 0 && (
+<div role="list" class={`${listClass} w-dyn-items`}>
+{posts.map((post, i) => <WfBlogCard post={post} page={pageOf(i)} hidden={pageOf(i) !== 1} link={link} />)}
+</div>
+)}
+<div class="w-dyn-empty" data-p={posts.length ? "over" : "1"} style={posts.length ? "display:none" : undefined}>
+<div>No items found.</div></div>
+{Array.from({ length: pages }, (_, k) => k + 1).map((p) => (
+<div role="navigation" aria-label="List" class="w-pagination-wrapper mt-4" data-p={p} style={p !== 1 ? "display:none" : undefined}>
+{p > 1 && <a href={`?${pageKey}_page=${p - 1}`} aria-label="Previous Page" class="w-pagination-previous button button-color"><Fragment set:html={prevIcon} /><div class="w-inline-block">Previous</div></a>}
+{p < pages && <a href={`?${pageKey}_page=${p + 1}`} aria-label="Next Page" class="w-pagination-next button button-color"><div class="w-inline-block">Next</div><Fragment set:html={nextIcon} /></a>}
+</div>
+))}
+<div role="navigation" aria-label="List" class="w-pagination-wrapper mt-4" data-p="over" style="display:none">
+<a href={`?${pageKey}_page=${pages}`} aria-label="Previous Page" class="w-pagination-previous button button-color"><Fragment set:html={prevIcon} /><div class="w-inline-block">Previous</div></a></div>
+</div>
+
+<script is:inline>
+  (function () {
+    var lists = document.querySelectorAll("[data-paged]");
+    var params = new URLSearchParams(location.search);
+    lists.forEach(function (list) {
+      var p = parseInt(params.get(list.getAttribute("data-paged") + "_page") || "1", 10);
+      if (!(p > 1) || list.dataset.done) { list.dataset.done = "1"; return; }
+      list.dataset.done = "1";
+      var key = p > parseInt(list.getAttribute("data-pages"), 10) ? "over" : String(p);
+      list.querySelectorAll("[data-p]").forEach(function (el) {
+        el.style.display = el.getAttribute("data-p") === key ? "" : "none";
+      });
+    });
+  })();
+</script>

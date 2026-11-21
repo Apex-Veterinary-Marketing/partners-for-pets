@@ -1,47 +1,50 @@
 ---
-// CMS-powered: services filtered to one category. Grounded in the real V2
-// export's detail_services-categories.html — same .services-grid of
-// .service-link-block as services.html, just pre-filtered — so this
-// reuses ServiceGrid/ServiceCard rather than inventing new markup, matching
-// the real export's structure 1:1. Empty-state message mirrors the
-// export's w-dyn-empty "No items found." fallback.
-//
-// ServicesSidebar mounted 2026-09-17 (direct instruction: every
-// services-related page always carries it), pre-opened to this page's own
-// category.
+// /services-categories/<slug> — exact replica of the live Webflow "Services
+// Categories Template", written from ported samples
+// (client-docs/samples/services-categories_*.astro). Like live it has no .content
+// wrapper and no SEO title (page title = the site name): default cover header with
+// the category name, then the (Pike Road) Services in this category sorted by name
+// — icon, name, "Learn More". The Montgomery categories are referenced only by the
+// Services Montgomery collection, which this list doesn't read, so on live they
+// show Webflow's empty state "No items found." — kept.
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../../components/PageHeaderBanner.astro";
-import ServiceGrid from "../../components/ServiceGrid.astro";
-import ServicesSidebar from "../../components/ServicesSidebar.astro";
-import { getAllServiceCategories, getServiceCategoryBySlug } from "../../lib/data/serviceCategories";
-import { getServicesByCategory } from "../../lib/data/services";
-import bannerGeneric from "../../assets/banner-generic.png";
+import { getCollection } from "astro:content";
+import { getAllServices } from "../../lib/data/services";
+import { getSiteInfo } from "../../lib/data/site";
 
 export async function getStaticPaths() {
-  const categories = await getAllServiceCategories();
+  const categories = await getCollection("serviceCategories");
   return categories.map((category) => ({ params: { slug: category.id }, props: { category } }));
 }
 
 const { category } = Astro.props;
-const services = await getServicesByCategory(category.id);
+const site = await getSiteInfo();
+const services = (await getAllServices())
+  .filter((s) => s.data.serviceCategory.some((c) => c.id === category.id))
+  .sort((a, b) => a.data.name.localeCompare(b.data.name));
 ---
 
-<BaseLayout title={category.data.name} description={`${category.data.name} services`}>
-  <PageHeaderBanner heading={category.data.name} image={bannerGeneric} />
-  <div class="services-layout">
-    <div class="page-section">
-      {services.length > 0 ? (
-        <ServiceGrid services={services} />
-      ) : (
-        <p class="page-section__empty">No items found.</p>
-      )}
-    </div>
-    <ServicesSidebar activeCategoryId={category.id} />
-  </div>
+<BaseLayout title={site.practiceName} titleTemplate="full" description="">
+<div class="page-header">
+<div class="container w-container">
+<div data-ix="up" data-ix-delay="200" data-ix-offset="20" data-ix-min="992" class="page-header-content">
+<h1>{category.data.name}</h1></div></div>
+<div class="page-header-overlay"></div>
+<img src="/images/site/template-main-cover-image.jpg" loading="lazy" alt="" class="page-header-background-image" />
+<img src="/images/site/Partners for pets-white.svg" loading="lazy" width="300" height="56" alt="" class="hero-deco-desktop" />
+<img src="/images/site/Partners for pets-white.svg" loading="lazy" width="300" height="56" alt="" class="hero-deco-mobile" /></div>
+<div class="general-section">
+<div class="container w-container">
+<div class="w-dyn-list">{services.length ? (
+<div role="list" class="services-grid w-dyn-items">{services.map((s) => (
+<div role="listitem" class="w-dyn-item">
+<a href={`/services/${s.id}`} class="service-link-block w-inline-block">
+<div class="service-link-icon-wrapper">
+{s.data.serviceIcon && <img src={s.data.serviceIcon.src} loading="lazy" alt="" class="graphic-icon service-link-icon" />}</div>
+<h1 class="service-link-heading">{s.data.name}</h1>
+<div class="button button-color service-link-button">Learn More</div></a></div>))}</div>
+) : (
+<div class="w-dyn-empty">
+<div>No items found.</div></div>
+)}</div></div></div>
 </BaseLayout>
-
-<style>
-  .services-layout { max-width: var(--container-max); margin-inline: auto; padding: var(--space-xl) var(--space-md); display: flex; gap: var(--space-xl); align-items: flex-start; flex-wrap: wrap; }
-  .page-section { flex: 1 1 30rem; }
-  .page-section__empty { color: var(--text-muted); text-align: center; }
-</style>

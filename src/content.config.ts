@@ -13,6 +13,11 @@ const doctors = defineCollection({
       secondaryImage: image().optional(),
       showOnHome: z.boolean().default(false),
       imageAltText: z.string().optional(),
+      order: z.number().optional(), // Webflow "Order" (sort key on the live site)
+      suffix: z.string().optional(), // Webflow "Sufijos Extra" (e.g. "DVM, Founder")
+      cardShortBio: z.string().optional(), // Webflow "Card Short Bio" (rich text)
+      videoLink: z.string().optional(), // Webflow "Video Link"
+      createdOn: z.coerce.date().optional(), // Webflow item creation time (live collection-list sort key)
     }),
 });
 
@@ -25,6 +30,12 @@ const staff = defineCollection({
       image: image().optional(),
       bio: z.string().optional(), // rich text
       imageAltText: z.string().optional(),
+      secondPosition: z.string().optional(), // Webflow "Second Position" (e.g. a credential)
+      order: z.number().optional(), // Webflow "Order" (sort key on the live site)
+      cardBio: z.string().optional(), // Webflow "Card Bio" (rich text)
+      pikeRoad: z.boolean().default(false), // Webflow "Pike Road - Chantilly": on the Pike Road team page
+      montgomery: z.boolean().default(false), // Webflow "Montgomery -Rob Hill": on the Montgomery team page
+      createdOn: z.coerce.date().optional(), // Webflow item creation time (live collection-list sort key)
     }),
   // NOTE: Staff's real Webflow schema is a strict subset of Doctors' — no
   // bioShort, no secondaryImage, no showOnHome. Don't assume the two are
@@ -45,9 +56,10 @@ const blogCategories = defineCollection({
   }),
 });
 
-const services = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx,json}", base: "./src/content/services" }),
-  schema: ({ image }) =>
+// Shared by Services (Pike Road, /services/<slug>) and Services Montgomery
+// (/services-montgomery/<slug>) — the live site keeps two parallel Webflow
+// collections with the same shape, one per location.
+const serviceSchema = ({ image }: { image: () => any }) =>
     z.object({
       name: z.string(),
       customName: z.string().optional(),
@@ -69,6 +81,8 @@ const services = defineCollection({
       featured: z.boolean().default(false),
       featuredHeading: z.string().optional(),
       featuredText: z.string().optional(),
+      order: z.number().optional(), // Webflow "Order" (homepage Featured Services sort key)
+      video: z.string().optional(), // Webflow "Video"
       showOnSidebarMenu: z.boolean().default(true),
       metaTitle: z.string().optional(),
       metaDescription: z.string().optional(),
@@ -81,7 +95,15 @@ const services = defineCollection({
         )
         .default([]),
       manualSchema: z.string().optional(),
-    }),
+      createdOn: z.coerce.date().optional(), // Webflow item creation time (live lists: sidebar oldest first, menus newest first)
+    });
+const services = defineCollection({
+  loader: glob({ pattern: "**/*.{md,mdx,json}", base: "./src/content/services" }),
+  schema: serviceSchema,
+});
+const servicesMontgomery = defineCollection({
+  loader: glob({ pattern: "**/*.{md,mdx,json}", base: "./src/content/services-montgomery" }),
+  schema: serviceSchema,
 });
 
 // BLOG POST CONTRACT — docs/BLOG-POST-CONTRACT.md. Posts are also published by
@@ -111,6 +133,9 @@ const blog = defineCollection({
       sources: z.array(z.object({ text: z.string(), url: z.string().url() })).default([]),
       featured: z.boolean().default(false),
       monthLabel: z.string().optional(), // legacy display override for the date
+      createdOn: z.coerce.date().optional(), // Webflow item creation time (live tie-break sort)
+      hasDate: z.boolean().default(true), // false = the Webflow Date field is empty (pubDate is then its Published On); such posts sort last in the live /blog list
+      publishedOn: z.coerce.date().optional(), // Webflow "Published On" — the date the live post page shows (Arizona time)
     }),
 });
 
@@ -141,5 +166,13 @@ const socialLinks = defineCollection({
     link: z.string(),
   }),
 });
+// The Montgomery location's own social links (Webflow "Practice Social Links-Montgomeries").
+const socialLinksMontgomery = defineCollection({
+  loader: glob({ pattern: "**/*.{md,json}", base: "./src/content/social-links-montgomery" }),
+  schema: z.object({
+    icon: z.enum(SOCIAL_ICON_KEYS),
+    link: z.string(),
+  }),
+});
 
-export const collections = { doctors, staff, serviceCategories, blogCategories, services, blog, socialLinks, testimonials };
+export const collections = { doctors, staff, serviceCategories, blogCategories, services, servicesMontgomery, blog, socialLinks, socialLinksMontgomery, testimonials };

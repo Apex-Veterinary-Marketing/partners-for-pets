@@ -7,30 +7,23 @@ import SeoHead from "../components/SeoHead.astro";
 import SchemaGraph from "../components/SchemaGraph.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import MobileCallbar from "../components/MobileCallbar.astro";
-import Modal from "../components/Modal.astro";
-import GravityFormEmbed from "../components/GravityFormEmbed.astro";
-import ReputationWidget from "../components/ReputationWidget.astro";
-import AccessibilityWidget from "../components/AccessibilityWidget.astro";
+import HeaderMontgomery from "../components/HeaderMontgomery.astro";
+import FooterMontgomery from "../components/FooterMontgomery.astro";
+import NavRuntime from "../components/NavRuntime.astro";
+import WebflowInteractions from "../components/WebflowInteractions.astro";
+
 import MotionLayer from "../components/MotionLayer.astro";
 import { getSiteSchemaNodes, buildBreadcrumb, normalizeIds } from "../lib/schema/organization";
 import { getImage } from "astro:assets";
 import { getSiteInfo } from "../lib/data/site";
 import tokensRaw from "../styles/tokens.css?raw";
 import "../styles/tokens.css";
-import "../styles/icon-font.css";
 import "../styles/fonts.css";
+import "../styles/site.css"; // Webflow-replica site stylesheet (after tokens/fonts)
 import type { ImageMetadata } from "astro";
 
-// Preload the two highest-impact font FILES (not just the stylesheet) for
-// the current typeface — the body-text weight (400) and the weight
-// headings/buttons actually render at (700: no component sets heading
-// font-weight explicitly, so h1-h6 use the browser's own default bold).
-// `?url` resolves to the real hashed build output path. Swapping the
-// typeface in styles/fonts.css? Update these two paths to match (or drop
-// the preload if the new choice doesn't warrant it) — see that file.
-import interLatin400 from "@fontsource/inter/files/inter-latin-400-normal.woff2?url";
-import interLatin700 from "@fontsource/inter/files/inter-latin-700-normal.woff2?url";
+// Preload the body-text face (Montserrat 400, latin) — see styles/fonts.css.
+import montserratLatin400 from "@fontsource/montserrat/files/montserrat-latin-400-normal.woff2?url";
 
 export interface Props {
   title: string; // page-specific title segment (e.g. "Contact Us") unless titleTemplate="full"
@@ -49,9 +42,27 @@ export interface Props {
   webPage?: Record<string, any>;
   /** Breadcrumb label for this page (defaults to `title`); false = no breadcrumb. */
   breadcrumb?: string | false;
+  /** false = don't load the UserWay accessibility widget. */
+  accessibilityWidget?: boolean;
+  /** true = load the Elfsight platform script (pages with an Elfsight widget, e.g. the homepage). */
+  elfsight?: boolean;
+  /** Class on <body>, as on the live page (only the homepage and the forms hub use Webflow's "body" class, which drops the paw-pattern background). */
+  bodyClass?: string;
+  /** false = no site footer. */
+  footer?: boolean;
+  /** Extra class on the <main> wrapper. */
+  contentClass?: string;
+  /** true = no header/footer/callbar (the live 404 and search pages are bare Webflow utility pages). */
+  bare?: boolean;
+  /** Which live chrome variant: the Pike Road header/footer (default) or the Montgomery location's (/montgomery/*, /services-montgomery/*). */
+  location?: "pike" | "montgomery";
+  /** false = the page has no live IX2 "Header" scroll event: the header's location bar stays open (new-client forms, Cherry pages, Montgomery services). */
+  headerScroll?: boolean;
 }
 
-const { title, description, canonical, ogImage, ogImageAlt, ogType, titleTemplate = "page", noindex, schemaGraph, webPage, breadcrumb } = Astro.props;
+const { title, description, canonical, ogImage, ogImageAlt, ogType, titleTemplate = "page", noindex, schemaGraph, webPage, breadcrumb, accessibilityWidget = true, bare = false, contentClass, elfsight = false, footer = true, bodyClass, location = "pike", headerScroll = true } = Astro.props;
+const SiteHeader = location === "montgomery" ? HeaderMontgomery : Header;
+const SiteFooter = location === "montgomery" ? FooterMontgomery : Footer;
 const site = await getSiteInfo();
 
 // Title: see the Props doc comment above for the two modes.
@@ -131,8 +142,18 @@ const graph = normalizeIds(
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preload" href={interLatin400} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={interLatin700} as="font" type="font/woff2" crossorigin />
+    <!-- Webflow framework CSS (normalize + .w-* widgets), vendor file served as-is;
+         must load before site.css, which Astro injects later in <head>. -->
+    <link rel="stylesheet" href="/css/webflow.css" />
+    <script is:inline>!function(o,c){var n=c.documentElement,t=" w-mod-";n.className+=t+"js",("ontouchstart"in o||o.DocumentTouch&&c instanceof DocumentTouch)&&(n.className+=t+"touch")}(window,document);</script>
+    <!-- Google Tag Manager -->
+    <script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-NCN6HQS');</script>
+    <!-- End Google Tag Manager -->
+    <link rel="preload" href={montserratLatin400} as="font" type="font/woff2" crossorigin />
     <SeoHead
       title={finalTitle}
       description={finalDescription}
@@ -146,45 +167,73 @@ const graph = normalizeIds(
       noindex={noindex || isPreviewBuild}
     />
     <SchemaGraph graph={graph} />
+    {/* Page custom code from Webflow (JSON-LD, conversion tracking). */}
+    <slot name="head" />
     <MotionLayer />
   </head>
-  <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
-    <Header />
-    <main id="main-content">
-      <slot />
-    </main>
-    <Footer />
-    <MobileCallbar />
-
-    <Modal id="contact-modal">
-      <GravityFormEmbed formId="contact" context="modal" heading="Contact Us" />
-    </Modal>
-    <ReputationWidget />
-    <AccessibilityWidget />
+  <body class={bodyClass}>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NCN6HQS" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    {bare ? (
+      <main id="main-content"><slot /></main>
+    ) : (
+      <>
+        <a class="skip-link" href="#main-content">Skip to content</a>
+        {Astro.slots.has("header") ? <slot name="header" /> : <SiteHeader scroll={headerScroll} />}
+        <main id="main-content" class={contentClass}>
+          <slot />
+        </main>
+        {footer && <SiteFooter />}
+        <slot name="after-footer" />
+      </>
+    )}
+    {elfsight &&<script is:inline src="https://static.elfsight.com/platform/platform.js" async></script>}
+    <NavRuntime />
+    <WebflowInteractions />
+    {accessibilityWidget && (
+      <>
+        {/* UserWay accessibility widget, configured exactly like the live site (agency account). */}
+        <script is:inline>var _userway_config = { position: "1", size: "small", mobile: true, account: "E6izlREqK3" };</script>
+        <script is:inline src="https://cdn.userway.org/widget.js"></script>
+      </>
+    )}
+    {(
+      <>
+        {/* Cherry "Pay over time" floating estimator — the live site's footer custom code, as-is (every page, the 404 too). */}
+        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@200..900&family=Slabo+27px:wght@200..900&family=Lato:wght@200..900&family=Raleway:wght@200..900&family=Montserrat:wght@200..900&family=Oswald:wght@200..900&family=Poppins:wght@200..900&family=Source+Sans+Pro:wght@200..900&family=PT+Sans:wght@200..900&family=Open+Sans:wght@200..900&display=swap" rel="stylesheet" />
+        <script is:inline>
+          (function (w, d, s, o, f, js, fjs) {
+            w[o] = w[o] || function () { (w[o].q = w[o].q || []).push(arguments); };
+            (js = d.createElement(s)), (fjs = d.getElementsByTagName(s)[0]);
+            js.id = o; js.src = f; js.async = 1; fjs.parentNode.insertBefore(js, fjs);
+          })(window, document, "script", "_hw", "https://files.withcherry.com/widgets/widget.js");
+          var isMobileTablet = window.innerWidth <= 991;
+          var isMobile = window.innerWidth <= 767;
+          _hw("init", {
+            debug: false,
+            variables: { slug: "partners-for-pets-llc", name: "Partners for Pets - Pike Road", images: [36], customLogo: "", defaultPurchaseAmount: 750, customImage: "", imageCategory: "veterinary", language: "en" },
+            styles: {
+              primaryColor: "#345fa8", secondaryColor: "#345fa810", fontFamily: "Montserrat", headerFontFamily: "Montserrat",
+              floatingEstimator: {
+                position: isMobile ? "bottom-left" : "bottom-right",
+                offset: { x: "0px", y: isMobileTablet ? "4em" : "0px" },
+                zIndex: 9999, ctaFontFamily: "Montserrat", bodyFontFamily: "Montserrat", ctaColor: "#345fa8", ctaTextColor: "#FFFFFF",
+              },
+            },
+          }, ["floatingEstimator"]);
+        </script>
+        <div id="floatingEstimator"></div>
+      </>
+    )}
 
     <style is:global>
-      :root { box-sizing: border-box; }
-      *, *::before, *::after { box-sizing: inherit; }
-      body { margin: 0; font-family: var(--font-body); color: var(--text); line-height: 1.5; }
-      img { max-width: 100%; height: auto; display: block; }
-      /* Base typography + focus — token-driven so re-skinning never touches components.
-         :where() keeps specificity at zero so any component rule still wins. Sections on
-         dark backgrounds (Hero, PageHeaderBanner, CtaBand) set color: inherit on their
-         headings; a new dark section must do the same. */
-      :where(h1, h2, h3, h4, h5, h6) { color: var(--heading); font-family: var(--font-heading); }
-      :where(a) { color: var(--main); }
-      :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-      /* No top padding here (2026-09-08) — the header is fixed+transparent
-         by default (see Header.astro), so Hero/PageHeaderBanner need to
-         render full-bleed behind it, not pushed below it. Each of those
-         self-manages a top padding of var(--header-height) internally so
-         their own content still clears the header while their background
-         extends up to the viewport edge. Every page opens with one of the
-         two (404 included) — a page that didn't would render its content
-         under the fixed header. */
-      main { padding-block-start: 0; padding-block-end: 0; }
-      @media (max-width: 900px) { main { padding-block-end: var(--callbar-height); } }
+      /* Base element styles come from the Webflow replica (public/css/webflow.css +
+         styles/site.css) — no skeleton resets here, so the pages render exactly
+         like the live site. Only the accessibility helpers below are added. */
+      /* Keyboard focus ring. Uses --main-light. */
+      :focus-visible { outline: 2px solid var(--main-light); outline-offset: 2px; }
+      main { display: block; }
       body.has-open-modal { overflow: hidden; }
 
       .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

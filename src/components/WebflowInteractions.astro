@@ -1,0 +1,502 @@
+---
+// Site-wide replacements for the Webflow runtime (webflow.js + IX2) on the
+// replica pages. Mounted once from BaseLayout. Every page opts in with
+// attributes/classes only — no per-page script needed for these:
+//
+//   data-ix="up|left|right|fade|flip-top"  IX2 "scroll into view" entrance
+//                                  (Webflow presets, 1000ms outQuart): fade in
+//                                  while sliding --ix-distance (100px) from that
+//                                  side, or flipping down from rotateX(90deg)
+//                                  (Flip In Top).
+//   data-ix-delay="200"            optional delay (ms).
+//   data-ix-offset="20"            optional: start once the element is this %
+//                                  of the viewport height above the bottom edge
+//                                  (IX2 "offset"); default 0.
+//   data-ix-min="768"              optional: the entrance only runs at this
+//                                  viewport width and up (IX2 breakpoints).
+//   .w-slider[data-slider]         Webflow slider (webflow.js w-slider): arrows,
+//                                  dots (w-num = numbered), swipe, infinite
+//                                  wrap, data-autoplay/data-delay, 500ms ease.
+//   [data-header][data-header-scroll]  header IX2 on scroll (location switcher slides in)
+//   .modal-wrapper                     popup modal close buttons (IX2 Modal Close)
+//   .rm-trigger / .rm-widget           "How Did We Do?" review widget (IX2 RM *)
+//   form[data-mailto-form]         a Webflow-native form. Webflow's form backend
+//                                  doesn't exist off Webflow, so on submit the
+//                                  fields are put into an email to the practice
+//                                  (mailto:, the same channel every other CTA on
+//                                  this site uses) and Webflow's .w-form-done
+//                                  success box is shown. data-subject sets the
+//                                  email subject.
+import { getSiteInfo } from "../lib/data/site";
+const site = await getSiteInfo();
+---
+
+<style is:global>
+  [data-ix] { transition: opacity var(--motion-duration-ix) var(--motion-ease-out-quart), transform var(--motion-duration-ix) var(--motion-ease-out-quart); }
+  .w-mod-js [data-ix]:not(.ix-in) { opacity: 0; }
+  /* Like IX2, an entrance's start offset is only applied when it plays
+     (.ix-from, set for one frame by show()); before that the element is just
+     transparent, so a "slide in from the right" box can't widen the page. */
+  .w-mod-js [data-ix].ix-from { transition: none; }
+  .w-mod-js [data-ix="up"].ix-from { transform: translate3d(0, var(--ix-distance), 0); }
+  .w-mod-js [data-ix="left"].ix-from { transform: translate3d(calc(-1 * var(--ix-distance)), 0, 0); }
+  .w-mod-js [data-ix="right"].ix-from { transform: translate3d(var(--ix-distance), 0, 0); }
+  .w-mod-js [data-ix="flip-top"].ix-from { transform: rotateX(90deg); }
+  /* IX2 "Shrink In": from 125% size, fading in. */
+  .w-mod-js [data-ix="shrink"].ix-from { transform: scale(1.25); }
+  /* IX2 "Grow In": from 75% size, fading in. "Slide In Top": from 100px above. */
+  .w-mod-js [data-ix="grow"].ix-from { transform: scale(0.75); }
+  .w-mod-js [data-ix="down"].ix-from { transform: translate3d(0, calc(-1 * var(--ix-distance)), 0); }
+  /* IX2 "fadeOut" (the page header's blue .page-header-fade-out-block): starts
+     visible and fades away (1000ms outQuart) once in view. */
+  .w-mod-js [data-ix="fade-out"]:not(.ix-in) { opacity: 1; }
+  [data-ix="fade-out"].ix-in { opacity: 0; }
+  .w-slider[data-slider] .w-slide { transition: transform var(--motion-duration-slide) var(--motion-ease-webflow); }
+  .w-slider[data-slider] .w-slide.no-anim { transition: none; }
+  /* IX2 RM Open / RM close: the review popup fades in (500ms) while its card
+     scales up from 0.8 (250ms, 200ms delay). */
+  .rm-wrapper.main.rm-anim { transition: opacity var(--motion-duration-slide) var(--motion-ease-webflow); }
+  .rm-wrapper.main.rm-anim .rm-modal.main { transition: opacity var(--motion-duration-rm) ease-in-out, transform var(--motion-duration-rm) var(--motion-ease-webflow) var(--motion-duration-base); }
+  @media (prefers-reduced-motion: reduce) {
+    .w-mod-js [data-ix]:not(.ix-in) { opacity: 1; transform: none; }
+    .w-mod-js [data-ix="fade-out"] { opacity: 0; }
+  }
+</style>
+
+<script define:vars={{ email: site.email }} is:inline>
+  window.__practiceEmail = email;
+</script>
+
+<script>
+  // Entrances (live: Webflow IX2 "scroll into view").
+  const ixEls = document.querySelectorAll<HTMLElement>("[data-ix]");
+  // IX2 sets the start offset when the entrance begins (after its delay), then
+  // animates to the end state.
+  const show = (el: HTMLElement) => setTimeout(() => {
+    if (el.dataset.ix === "fade-out") { el.classList.add("ix-in"); return; }
+    el.classList.add("ix-from");
+    void el.offsetWidth;
+    el.classList.remove("ix-from");
+    el.classList.add("ix-in");
+  }, Number(el.dataset.ixDelay || 0));
+  if ("IntersectionObserver" in window) {
+    const observers = new Map<string, IntersectionObserver>();
+    ixEls.forEach((el) => {
+      if (el.dataset.ixMin && innerWidth < Number(el.dataset.ixMin)) { el.classList.add("ix-in"); el.style.transition = "none"; return; }
+      // IX2 "scroll out of view" (footer's first association badge): stays hidden
+      // until it has been in view and then left it; only then does it play.
+      if (el.dataset.ixTrigger === "out") {
+        let seen = false;
+        const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+          if (e.isIntersecting) seen = true;
+          else if (seen) { show(el); io.disconnect(); }
+        }), { threshold: 0 });
+        io.observe(el);
+        return;
+      }
+      const offset = el.dataset.ixOffset || "0";
+      let io = observers.get(offset);
+      if (!io) {
+        io = new IntersectionObserver(
+          (entries, obs) => entries.forEach((e) => { if (e.isIntersecting) { show(e.target as HTMLElement); obs.unobserve(e.target); } }),
+          { rootMargin: `0px 0px -${offset}% 0px`, threshold: 0 }
+        );
+        observers.set(offset, io);
+      }
+      io.observe(el);
+    });
+  } else ixEls.forEach(show); // no IntersectionObserver: show everything (no entrances)
+  // Elements near the end of a page can't scroll past their offset line; IX2
+  // still plays them once the page is scrolled to the bottom, so do the same
+  // for every entrance that is in the viewport by then.
+  {
+    const atBottom = () => {
+      if (innerHeight + scrollY < document.documentElement.scrollHeight - 2) return;
+      ixEls.forEach((el) => { if (!el.classList.contains("ix-in") && el.dataset.ixTrigger !== "out" && el.getBoundingClientRect().top < innerHeight) show(el); });
+    };
+    addEventListener("scroll", atBottom, { passive: true });
+    atBottom();
+  }
+  // No timed failsafe: IX2 only plays an entrance when its element scrolls into
+  // view, so a timer would reveal below-the-fold sections before the visitor
+  // gets there and they'd never see them animate. (Without JS, .w-mod-js is
+  // never set and nothing is hidden.)
+
+  // Lightbox (live: webflow.js w-lightbox). <a class="w-lightbox" href="full.jpg"
+  // data-lightbox="group"> opens Webflow's own lightbox markup (styled by
+  // public/css/webflow.css). A .w-lightbox with no data-lightbox has no items on
+  // the live site either (clicking does nothing).
+  document.addEventListener("click", (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>("a.w-lightbox");
+    if (!a) return;
+    e.preventDefault();
+    const group = a.dataset.lightbox;
+    if (!group) return;
+    const items = [...document.querySelectorAll<HTMLAnchorElement>(`a.w-lightbox[data-lightbox="${group}"]`)];
+    openLightbox(items.map((i) => ({ src: i.getAttribute("href")!, alt: i.querySelector("img")?.alt || "" })), items.indexOf(a));
+  });
+  function openLightbox(items: { src: string; alt: string }[], start: number) {
+    let index = start;
+    const multi = items.length > 1;
+    const el = document.createElement("div");
+    el.className = "w-lightbox-backdrop";
+    el.tabIndex = 0;
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.innerHTML = `<div class="w-lightbox-container"><div class="w-lightbox-content${multi ? " w-lightbox-group" : ""}"><div class="w-lightbox-view" tabindex="0"><div class="w-lightbox-frame"><figure class="w-lightbox-figure"><img class="w-lightbox-img w-lightbox-image" alt=""></figure></div></div><div class="w-lightbox-control w-lightbox-left" role="button" aria-label="previous image"></div><div class="w-lightbox-control w-lightbox-right" role="button" aria-label="next image"></div><div class="w-lightbox-control w-lightbox-close" role="button" aria-label="close lightbox"></div></div>${multi ? `<div class="w-lightbox-strip" role="tablist">${items.map((it, i) => `<div class="w-lightbox-item" data-i="${i}" role="tab"><div class="w-lightbox-thumbnail w-lightbox-wide"><img class="w-lightbox-thumbnail-image" src="${it.src}" alt=""></div></div>`).join("")}</div>` : ""}</div>`;
+    const img = el.querySelector<HTMLImageElement>(".w-lightbox-image")!;
+    const left = el.querySelector<HTMLElement>(".w-lightbox-left")!;
+    const right = el.querySelector<HTMLElement>(".w-lightbox-right")!;
+    // webflow.css starts .w-lightbox-view at opacity 0; webflow.js shows it once
+    // the image has loaded.
+    const view = el.querySelector<HTMLElement>(".w-lightbox-view")!;
+    const render = () => {
+      view.style.opacity = "0";
+      img.onload = () => (view.style.opacity = "1");
+      img.src = items[index].src;
+      if (img.complete) view.style.opacity = "1";
+      img.alt = items[index].alt;
+      left.classList.toggle("w-lightbox-inactive", index === 0 || !multi);
+      right.classList.toggle("w-lightbox-inactive", index === items.length - 1 || !multi);
+      el.querySelectorAll(".w-lightbox-item").forEach((t, i) => t.classList.toggle("w-lightbox-active", i === index));
+    };
+    // webflow.css starts .w-lightbox-backdrop at opacity 0; webflow.js fades it (300ms).
+    el.style.transition = "opacity var(--motion-duration-slow) var(--motion-ease-webflow)";
+    const close = () => {
+      el.style.opacity = "0";
+      setTimeout(() => el.remove(), 300);
+      document.documentElement.classList.remove("w-lightbox-noscroll");
+      document.removeEventListener("keydown", onKey);
+    };
+    const go = (d: number) => { const n = index + d; if (n >= 0 && n < items.length) { index = n; render(); } };
+    const onKey = (ev: KeyboardEvent) => { if (ev.key === "Escape") close(); else if (ev.key === "ArrowLeft") go(-1); else if (ev.key === "ArrowRight") go(1); };
+    left.addEventListener("click", (ev) => { ev.stopPropagation(); go(-1); });
+    right.addEventListener("click", (ev) => { ev.stopPropagation(); go(1); });
+    el.querySelector(".w-lightbox-close")!.addEventListener("click", close);
+    el.querySelectorAll<HTMLElement>(".w-lightbox-item").forEach((t) => t.addEventListener("click", (ev) => { ev.stopPropagation(); index = Number(t.dataset.i); render(); }));
+    el.addEventListener("click", (ev) => { const t = ev.target as Element; if (t === el || t.classList.contains("w-lightbox-frame") || t.classList.contains("w-lightbox-view") || t.classList.contains("w-lightbox-content")) close(); });
+    document.addEventListener("keydown", onKey);
+    document.documentElement.classList.add("w-lightbox-noscroll");
+    document.body.appendChild(el);
+    void el.offsetWidth; // commit opacity 0 so the fade-in runs
+    el.style.opacity = "1";
+    render();
+    el.focus();
+  }
+
+  // Gravity Forms iframe auto-height (replaces the plugin's gfembed.min.js, which
+  // only starts after each iframe's load event and so misses iframes that load
+  // before it runs). Same protocol: ask each iframe.gfiframe for its size every
+  // 500ms ({message:"size", index}); the form replies with its height and the
+  // index we sent, which is the iframe's position among all page iframes.
+  {
+    const frames = document.getElementsByTagName("iframe");
+    window.addEventListener("message", (e) => {
+      const d = e.data;
+      if (!d || d.message !== "size") return;
+      const f = frames[d.index];
+      if (f && f.classList.contains("gfiframe") && e.source === f.contentWindow) {
+        const h = parseInt(d.height, 10);
+        if (h > 0 && String(h) !== f.getAttribute("height")) { f.height = String(h); f.setAttribute("scrolling", "no"); }
+      }
+    });
+    if (document.querySelector("iframe.gfiframe")) {
+      setInterval(() => {
+        for (let i = 0; i < frames.length; i++) {
+          if (frames[i].classList.contains("gfiframe")) frames[i].contentWindow?.postMessage({ message: "size", index: i }, "*");
+        }
+      }, 500);
+    }
+  }
+
+  // Webflow-native forms → email to the practice.
+  document.querySelectorAll<HTMLFormElement>("form[data-mailto-form]").forEach((form) => {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const to = (window as any).__practiceEmail as string | undefined;
+      const wrap0 = form.closest(".w-form");
+      if (!to) { // no practice email configured yet: show Webflow's error box
+        const fail = wrap0?.querySelector<HTMLElement>(".w-form-fail");
+        if (fail) fail.style.display = "block";
+        return;
+      }
+      const lines: string[] = [];
+      new FormData(form).forEach((value, name) => {
+        if (typeof value === "string" && value.trim()) lines.push(`${name.replace(/-/g, " ")}: ${value}`);
+      });
+      const subject = form.dataset.subject || form.dataset.name || "Website form";
+      window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
+      const wrap = form.closest(".w-form");
+      const done = wrap?.querySelector<HTMLElement>(".w-form-done");
+      if (done) { form.style.display = "none"; done.style.display = "block"; }
+    });
+  });
+
+  // Webflow sliders (webflow.js w-slider, "slide" animation). One slide per
+  // view, as on every slider on this site. Dots are built like webflow.js
+  // (.w-slider-dot, .w-active; numbered when the nav has .w-num); arrows always
+  // shown (data-hide-arrows="false"); infinite wrap keeps sliding the same way.
+  document.querySelectorAll<HTMLElement>(".w-slider[data-slider]").forEach((slider) => {
+    const mask = slider.querySelector<HTMLElement>(".w-slider-mask")!;
+    const slides = [...mask.querySelectorAll<HTMLElement>(":scope > .w-slide")];
+    const nav = slider.querySelector<HTMLElement>(".w-slider-nav");
+    const n = slides.length;
+    if (n < 2) return;
+    let i = 0;
+    let busy = false;
+    const set = (el: HTMLElement, x: number, anim: boolean) => {
+      el.classList.toggle("no-anim", !anim);
+      el.style.transform = `translateX(${x}px)`;
+    };
+    const W = () => mask.clientWidth;
+    const dots = Array.from({ length: n }, (_, k) => {
+      const d = document.createElement("div");
+      d.className = "w-slider-dot";
+      d.setAttribute("role", "button");
+      d.tabIndex = k ? -1 : 0;
+      d.setAttribute("aria-label", `Show slide ${k + 1} of ${n}`);
+      d.style.marginLeft = d.style.marginRight = "3px";
+      if (nav?.classList.contains("w-num")) d.textContent = String(k + 1);
+      d.addEventListener("click", () => go(k, k > i ? 1 : -1));
+      nav?.appendChild(d);
+      return d;
+    });
+    // webflow.js's screen-reader status line ("Slide 1 of 2.")
+    const live = document.createElement("div");
+    live.className = "w-slider-aria-label";
+    live.setAttribute("aria-live", "off");
+    live.setAttribute("aria-atomic", "true");
+    mask.appendChild(live);
+    let moved = false; // webflow.js fills the status line only once the slider has moved
+    const sync = () => {
+      if (moved) live.textContent = `Slide ${i + 1} of ${n}.`;
+      dots.forEach((d, k) => { d.classList.toggle("w-active", k === i); d.setAttribute("aria-pressed", String(k === i)); });
+      slides.forEach((s, k) => s.setAttribute("aria-hidden", String(k !== i)));
+    };
+    const layout = () => slides.forEach((s) => set(s, -i * W(), false));
+    const go = (to: number, dir: 1 | -1) => {
+      if (busy || to === i) return;
+      const w = W();
+      const wraps = (dir === 1 && to < i) || (dir === -1 && to > i);
+      if (!wraps) slides.forEach((s) => set(s, -to * w, true));
+      else {
+        // park the incoming slide one width beyond the outgoing one, slide, settle
+        set(slides[to], -to * w + dir * w, false);
+        void mask.offsetWidth;
+        slides.forEach((s, k) => set(s, k === to ? -to * w : -i * w - dir * w, true));
+        busy = true;
+        setTimeout(() => { slides.forEach((s) => set(s, -to * w, false)); busy = false; }, 520);
+      }
+      i = to;
+      moved = true;
+      sync();
+      restart();
+    };
+    const step = (dir: 1 | -1) => go((i + dir + n) % n, dir);
+    const bind = (sel: string, dir: 1 | -1) => {
+      const el = slider.querySelector<HTMLElement>(sel);
+      if (!el) return;
+      el.setAttribute("role", "button");
+      el.tabIndex = 0;
+      el.setAttribute("aria-label", dir === 1 ? "next slide" : "previous slide");
+      el.addEventListener("click", () => step(dir));
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); step(dir); } });
+    };
+    bind(".w-slider-arrow-left", -1);
+    bind(".w-slider-arrow-right", 1);
+    let x0: number | null = null;
+    slider.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    slider.addEventListener("touchend", (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+      x0 = null;
+    });
+    let timer: number | undefined;
+    const auto = slider.dataset.autoplay === "true" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function restart() {
+      clearTimeout(timer);
+      if (auto) timer = window.setTimeout(() => step(1), Number(slider.dataset.delay || 4000));
+    }
+    layout();
+    sync();
+    restart();
+    let rt: number | undefined;
+    addEventListener("resize", () => { clearTimeout(rt); rt = window.setTimeout(layout, 100); });
+  });
+
+  // "Gradient background scroll into view 2" CTA (styles/site.css): plays once,
+  // when the section is 35% into the viewport.
+  document.querySelectorAll<HTMLElement>("[data-ix-cta]").forEach((el) => {
+    if (!("IntersectionObserver" in window)) { el.classList.add("ix-in"); return; }
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { el.classList.add("ix-in"); io.disconnect(); } }), { rootMargin: "0px 0px -35% 0px" });
+    io.observe(el);
+  });
+
+  // Header (live IX2 "Header", page scroll, smoothing 50, every breakpoint):
+  // over the first 5% of the scroll range the .navbar-slidein-2 location
+  // switcher grows from 0 to 3em tall and fades in (styles/site.css sets the
+  // collapsed start state).
+  {
+    document.querySelectorAll<HTMLElement>("[data-header][data-header-scroll]").forEach((header) => {
+      const bar = header.querySelector<HTMLElement>(".navbar-slidein-2");
+      if (!bar) return;
+      const paint = (p: number) => {
+        bar.style.height = `${+(3 * p).toFixed(4)}em`;
+        bar.style.opacity = String(+p.toFixed(4));
+      };
+      const range = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      const target = () => [Math.min(1, Math.max(0, scrollY / range() / 0.05))];
+      let shown: number[] | null = null;
+      let raf = 0;
+      let last = 0;
+      // IX2 smoothing 50: the state eases toward the scroll position. Time-based
+      // (not per-frame) so it settles at any frame rate: ~100ms to close half the gap.
+      const tick = (now = performance.now()) => {
+        raf = 0;
+        const goal = target();
+        const dt = last ? Math.min(now - last, 1000) : 1000;
+        last = now;
+        const k = 1 - Math.pow(0.5, dt / 100);
+        shown = shown ? shown.map((v, i) => (Math.abs(goal[i] - v) < 0.002 ? goal[i] : v + (goal[i] - v) * k)) : goal;
+        paint(shown[0]);
+        if (shown.some((v, i) => v !== goal[i])) raf = requestAnimationFrame(tick);
+        else last = 0;
+      };
+      const update = () => { if (!raf) { if (!last) last = performance.now(); raf = requestAnimationFrame(tick); } };
+      addEventListener("scroll", update, { passive: true });
+      addEventListener("resize", update);
+      tick();
+    });
+  }
+
+  // Popup modal (live IX2 "Modal Close": its × and "Continue to Website" hide
+  // .modal-wrapper). The live "Modal Popup" page-load action has no target, so
+  // the popup never opens on its own; it stays hidden here too.
+  document.querySelectorAll<HTMLElement>(".modal-wrapper").forEach((m) =>
+    m.querySelectorAll(".modal-close, .modal .button").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); m.style.display = "none"; }))
+  );
+
+  // FAQ accordions (live IX2 "Accordion Open" on a trigger's odd clicks,
+  // "Accordion Close" on its even clicks), as measured on live 2026-11-21:
+  //  - odd click: this item's answer shows, its arrow turns to 180deg (500ms linear)
+  //  - even click: its arrow turns back to 0deg and every OTHER item's answer
+  //    hides (their arrows stay as they are); its own answer STAYS open — so
+  //    on live an opened answer never closes by clicking its own question.
+  // IX2 counts clicks per trigger.
+  {
+    const accs = [...document.querySelectorAll<HTMLElement>(".accordion-trigger")];
+    accs.forEach((acc) => {
+      const head = acc.querySelector<HTMLElement>(".accordion-header");
+      if (!head) return;
+      head.setAttribute("role", "button");
+      head.tabIndex = 0;
+      head.setAttribute("aria-expanded", "false");
+      let clicks = 0;
+      const flip = () => {
+        if (++clicks % 2) { acc.classList.add("is-open", "icon-open"); head.setAttribute("aria-expanded", "true"); }
+        else {
+          accs.forEach((a) => { if (a !== acc) { a.classList.remove("is-open"); a.querySelector(".accordion-header")?.setAttribute("aria-expanded", "false"); } });
+          acc.classList.remove("icon-open");
+        }
+      };
+      acc.addEventListener("click", (e) => { if (!(e.target as Element).closest("a")) flip(); });
+      head.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+    });
+  }
+
+  // "How Did We Do?" review widget (footer; live IX2 RM *). .rm-trigger opens
+  // .rm-wrapper.main (RM Open), the × (.close) closes it and resets it (RM
+  // close). In the card, Like → review links (pug happy), Dislike → feedback
+  // form (pug sad); hovering an option grows its paw to 1.1 while its three
+  // decorations fly in from 48px below (RM Hover, desktop only); hovering a
+  // review platform grows its icon to 1.1 (RM Social Hover, desktop only).
+  document.querySelectorAll<HTMLElement>(".rm-widget").forEach((widget) => {
+    const wrap = widget.querySelector<HTMLElement>(".rm-wrapper.main");
+    const modal = widget.querySelector<HTMLElement>(".rm-modal.main");
+    if (!wrap || !modal) return;
+    const panels = [1, 2, 3].map((k) => widget.querySelector<HTMLElement>(`.rm-content._${k}`));
+    const pets = { neutral: widget.querySelector<HTMLElement>(".rm-pet.neutral"), happy: widget.querySelector<HTMLElement>(".rm-pet.happy"), sad: widget.querySelector<HTMLElement>(".rm-pet.sad") };
+    const fade = "opacity var(--motion-duration-slide) var(--motion-ease-webflow)";
+    const showPanel = (i: number, pet: keyof typeof pets, instant = false) => {
+      panels.forEach((p, k) => {
+        if (!p) return;
+        p.style.transition = instant ? "none" : fade;
+        if (k === i) {
+          // the outgoing panel fades for 200ms; the new one appears after it
+          setTimeout(() => { p.style.display = "flex"; requestAnimationFrame(() => (p.style.opacity = "1")); }, instant ? 0 : 200);
+        } else { p.style.display = "none"; p.style.opacity = "0"; }
+      });
+      setTimeout(() => (Object.keys(pets) as (keyof typeof pets)[]).forEach((k) => { const el = pets[k]; if (el) el.style.display = k === pet ? "inline-block" : "none"; }), instant ? 0 : 200);
+    };
+    const open = () => {
+      wrap.classList.add("rm-anim");
+      wrap.style.opacity = "0";
+      modal.style.opacity = "0";
+      modal.style.transform = "scale(0.8)";
+      wrap.style.display = "flex";
+      requestAnimationFrame(() => requestAnimationFrame(() => { wrap.style.opacity = "1"; modal.style.opacity = "1"; modal.style.transform = "scale(1)"; }));
+    };
+    const close = () => {
+      wrap.style.opacity = "0";
+      modal.style.transform = "scale(0.8)";
+      setTimeout(() => { wrap.style.display = "none"; showPanel(0, "neutral", true); }, 500);
+    };
+    // IX2 initial state (live): panel 1 (Like / Dislike) and the neutral pug.
+    showPanel(0, "neutral", true);
+    document.querySelectorAll<HTMLElement>(".rm-trigger").forEach((t) => t.addEventListener("click", (e) => {
+      // a .rm-trigger that is a real link (e.g. "Write A Review") still opens the widget, like on live
+      e.preventDefault();
+      open();
+    }));
+    // /how-did-we-do opens the popup right away.
+    if (document.querySelector("[data-rm-autoopen]")) open();
+    widget.querySelector(".close")?.addEventListener("click", close);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && wrap.style.display === "flex") close(); });
+    widget.querySelector(".rm-options-link-block.like")?.addEventListener("click", (e) => { e.preventDefault(); showPanel(1, "happy"); });
+    widget.querySelector(".rm-options-link-block.dislike")?.addEventListener("click", (e) => { e.preventDefault(); showPanel(2, "sad"); });
+    const desktop = matchMedia("(min-width: 992px)");
+    const from: Record<string, string> = { "rm-option-deco-1": "40px, 48px", "rm-option-deco-2": "0, 48px", "rm-option-deco-3": "-32px, 48px" };
+    widget.querySelectorAll<HTMLElement>(".rm-options-link-block").forEach((a) => {
+      const paw = a.querySelector<HTMLElement>(".rm-options-image");
+      const decos = [...a.querySelectorAll<HTMLElement>("[class^=rm-option-deco-]")];
+      const t = "transform var(--motion-duration-slide) var(--motion-ease-webflow), opacity var(--motion-duration-slide) ease-in-out";
+      const rest = () => decos.forEach((d) => { d.style.transform = `translate3d(${from[d.classList[0]] ?? "0, 48px"}, 0)`; d.style.opacity = "0"; });
+      if (paw) paw.style.transition = t;
+      rest();
+      requestAnimationFrame(() => decos.forEach((d) => (d.style.transition = t)));
+      a.addEventListener("mouseenter", () => { if (!desktop.matches) return; if (paw) paw.style.transform = "scale(1.1)"; decos.forEach((d) => { d.style.transform = "translate3d(0, 0, 0)"; d.style.opacity = "1"; }); });
+      a.addEventListener("mouseleave", () => { if (!desktop.matches) return; if (paw) paw.style.transform = "scale(1)"; decos.forEach((d) => (d.style.opacity = "0")); setTimeout(() => { if (!a.matches(":hover")) rest(); }, 500); });
+    });
+    widget.querySelectorAll<HTMLElement>(".rm-social-link-block").forEach((a) => {
+      const icon = a.querySelector<HTMLElement>(".rm-social-icon-wrapper");
+      if (!icon) return;
+      icon.style.transition = "transform var(--motion-duration-base) ease-in-out";
+      a.addEventListener("mouseenter", () => { if (desktop.matches) icon.style.transform = "scale(1.1)"; });
+      a.addEventListener("mouseleave", () => (icon.style.transform = ""));
+    });
+  });
+
+
+  // Floating Google reviews badge (live footer embed): load the review widget
+  // HTML for the practice's Place ID into #reviews-container.
+  document.querySelectorAll<HTMLElement>("#reviews-container[data-gmb-id]").forEach((box) => {
+    fetch(`https://vetmarketing.googlewidget.com/api/reviews/${box.dataset.gmbId}`)
+      .then((r) => r.text())
+      .then((html) => (box.innerHTML = html))
+      .catch(() => {});
+  });
+
+  // Meet The Team staff cards: IX2 "Bio More" / "Bio Less" — clicking the card's
+  // .bio-trigger shows the bio and "Read Less" (second click hides them again).
+  document.querySelectorAll<HTMLElement>(".bio-trigger").forEach((t) => {
+    const set = (open: boolean) => {
+      t.querySelectorAll<HTMLElement>(".bio-content, .bio-less").forEach((e) => (e.style.display = open ? "block" : "none"));
+      t.querySelectorAll<HTMLElement>(".bio-more").forEach((e) => (e.style.display = open ? "none" : "block"));
+      t.querySelectorAll("a").forEach((a) => a.setAttribute("aria-expanded", String(open)));
+    };
+    let open = false;
+    set(false);
+    t.addEventListener("click", (e) => { e.preventDefault(); open = !open; set(open); });
+  });
+</script>

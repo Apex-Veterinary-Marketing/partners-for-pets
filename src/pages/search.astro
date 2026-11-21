@@ -1,28 +1,71 @@
 ---
-// Minimal placeholder — a real client-side or server-backed search index
-// is future work (out of scope per Skeleton-Build-Spec.md §13); this page
-// exists so the /search route resolves per the routing map (§5).
+// /search — site search. The live partnersforpetsal.com has NO search page
+// (/search is a 404 there), so this one is new, built from the site's own parts:
+// the standard page header and a general section with Webflow's search form and
+// result markup (.search-result-items: title link, URL, excerpt with the matched
+// words in <strong>). Results come from /search-index.json (written after every
+// build by astro.config.mjs: each indexable page's title + main text), filtered
+// in the browser. ?query= works like Webflow's site search.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../components/PageHeaderBanner.astro";
+import { getSiteInfo } from "../lib/data/site";
+
+const site = await getSiteInfo();
+const host = new URL(site.url ?? "https://example.com").host;
 ---
 
-<BaseLayout title="Search">
-  <PageHeaderBanner heading="Search" />
-  <div class="page-section">
-    <form class="search-form" role="search">
-      <label for="search-input" class="sr-only">Search</label>
-      <input id="search-input" type="search" name="q" placeholder="Search the site&hellip;" />
-      <button type="submit">Search</button>
-    </form>
-    <p class="search-note">Search results aren't wired up yet — this is a placeholder page.</p>
-  </div>
+<BaseLayout title={`Search Results | ${site.practiceName}`} titleTemplate="full" description={`Search ${site.practiceName}'s website.`} noindex breadcrumb={false} contentClass="content">
+<div class="page-header">
+<div class="container w-container">
+<div data-ix="up" data-ix-delay="200" data-ix-offset="20" data-ix-min="992" class="page-header-content">
+<h1 class="display-1">Search</h1></div></div>
+<div class="page-header-overlay"></div>
+<img src="/images/site/template-main-cover-image.jpg" loading="lazy" alt="" class="page-header-background-image" />
+<img src="/images/site/Partners for pets-white.svg" loading="lazy" width="300" height="56" alt="" class="hero-deco-desktop" />
+<img src="/images/site/Partners for pets-white.svg" loading="lazy" width="300" height="56" alt="" class="hero-deco-mobile" /></div>
+<div class="general-section">
+<div class="container container-narrow w-container">
+<form action="/search" class="site-search w-form">
+<label for="search" class="sr-only">Search</label>
+<input class="text-field w-input" maxlength="256" name="query" placeholder="Search…" type="search" id="search" required />
+<input type="submit" class="button button-color w-button" value="Search" /></form>
+<div class="site-search-results" data-search-results data-host={host} aria-live="polite"></div></div></div>
 </BaseLayout>
 
 <style>
-  .page-section { max-width: 40rem; margin-inline: auto; padding: var(--space-xl) var(--space-md); }
-  .search-form { display: flex; gap: var(--space-sm); }
-  .search-form input { flex: 1; padding: var(--space-sm); border: 1px solid var(--light-grey); border-radius: var(--radius-sm); }
-  .search-form button { padding: var(--space-sm) var(--space-lg); background: var(--cta); color: var(--on-cta); border: 0; border-radius: var(--radius-sm); cursor: pointer; transition: background-color var(--motion-duration-fast) var(--motion-ease); }
-  .search-form button:hover { background: var(--cta-hover); }
-  .search-note { color: var(--text-muted); font-size: var(--font-size-sm); margin-block-start: var(--space-md); }
+  /* Layout of the new search page only, from the site's own tokens. */
+  .site-search { display: flex; gap: var(--space-sm); align-items: stretch; margin-bottom: var(--space-xl); }
+  .site-search .w-input { flex: 1; margin-bottom: 0; height: auto; }
+  .site-search-results :global(.search-result-items > div) { margin-bottom: var(--space-lg); }
+  .site-search-results :global(.search-result-items a) { font-size: var(--font-size-lg); font-weight: 600; color: var(--main-dark); }
+  .site-search-results :global(.search-result-url) { color: var(--text-muted); font-size: var(--font-size-sm); }
+  .site-search-results :global(p) { margin-top: var(--space-2xs); }
 </style>
+
+<script>
+  type Entry = { url: string; title: string; text: string };
+  const box = document.querySelector<HTMLElement>("[data-search-results]")!;
+  const input = document.querySelector<HTMLInputElement>("#search")!;
+  const host = box.dataset.host!;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  const q = (new URLSearchParams(location.search).get("query") ?? "").trim();
+  input.value = q;
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (terms.length) {
+    box.innerHTML = "<div>Searching…</div>";
+    fetch("/search-index.json").then((r) => r.json()).then((index: Entry[]) => {
+      const hits = index.filter((e) => terms.every((t) => `${e.title} ${e.text}`.toLowerCase().includes(t)));
+      if (!hits.length) { box.innerHTML = "<div>No matching results.</div>"; return; }
+      const re = new RegExp(`(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "ig");
+      // Webflow-style excerpt: ~30 words around the first match, matches in <strong>.
+      const excerpt = (text: string) => {
+        const words = text.split(/\s+/);
+        const at = Math.max(0, words.findIndex((w) => { re.lastIndex = 0; return re.test(w); }));
+        const slice = words.slice(Math.max(0, at - 4), Math.max(0, at - 4) + 30).join(" ");
+        return slice.split(re).filter(Boolean).map((part) => { re.lastIndex = 0; return re.test(part) ? `<strong>${esc(part)}</strong>` : esc(part); }).join("") + "…";
+      };
+      box.innerHTML = `<div class="search-result-items">${hits
+        .map((e) => `<div><a href="${esc(e.url)}">${esc(e.title)}</a><div class="search-result-url">${esc(host + (e.url === "/" ? "/" : e.url))}</div><p>${excerpt(e.text)}</p></div>`)
+        .join("")}</div>`;
+    }).catch(() => { box.innerHTML = "<div>Search is unavailable right now.</div>"; });
+  }
+</script>

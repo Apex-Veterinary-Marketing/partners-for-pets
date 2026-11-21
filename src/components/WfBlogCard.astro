@@ -1,0 +1,32 @@
+---
+// One Blogs CMS card, exact markup of the live Webflow collection item
+// (blog list, blog categories, Montgomery blog, "Our Latest Stories").
+// The date is the post's live date (its Date field, else Published On — pubDate).
+// `link="#"`: the live Montgomery blog and blog-category lists link every card to "#".
+// `summary={false}`: "Our Latest Stories" cards have no summary.
+// `page` / `hidden`: position in a paginated list (WfPagedList).
+import type { CollectionEntry } from "astro:content";
+import { postHref } from "../lib/data/blog";
+import { webflowDate } from "../lib/utils/webflowDate";
+
+interface Props {
+  post: CollectionEntry<"blog">;
+  link?: string;
+  summary?: boolean;
+  current?: boolean;
+  page?: number;
+  hidden?: boolean;
+}
+const { post, page, hidden, link, summary = true, current = false } = Astro.props;
+const d = post.data;
+---
+
+<div role="listitem" class="blog-posts-card w-dyn-item" data-p={page} style={hidden ? "display:none" : undefined}>
+<a href={link ?? postHref(post)} aria-current={current ? "page" : undefined} class:list={["blog-post-wrapper w-inline-block", current && "w--current"]}>
+{d.postThumbnail ? <img src={d.postThumbnail.src} loading="lazy" alt={d.thumbnailAlt ?? ""} class="blog-post-image" /> : <img src="" loading="lazy" alt="" class="blog-post-image w-dyn-bind-empty" />}
+<div class="card-content">
+<div class="blog-post-date">{webflowDate(d.pubDate)}</div>
+<h2 class="blog-post-title">{d.name}</h2>
+{summary && <p>{d.postSummary}</p>}
+<div class="read-more-wrap">
+<div class="read-more-link">Read More →</div></div></div></a></div>

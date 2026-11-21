@@ -24,14 +24,13 @@ const { title, description, canonical, ogImage, ogImageWidth, ogImageHeight, ogI
 <link rel="canonical" href={canonical} />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 
-{/* Favicon — placeholder paw mark (scripts/generate-placeholder-assets.mjs).
-    REPLACE favicon.png (32×32), favicon.ico and apple-touch-icon.png (180×180)
-    in public/ with the client's files before launch; these tags stay as they
-    are. There is deliberately no favicon.svg: browsers prefer an SVG icon, so
-    a leftover placeholder SVG would hide the client's PNG. */}
+{/* Favicons — the live partnersforpetsal.com set (Webflow site settings): the
+    32px "Partners for Pets Flaticon" and the 256px webclip. favicon.png/.ico =
+    the 32px icon, apple-touch-icon.png = the webclip at 180px (public/icons/
+    holds the originals). */}
 <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32" />
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />

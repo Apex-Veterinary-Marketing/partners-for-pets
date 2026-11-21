@@ -1,0 +1,27 @@
+---
+// A Gravity Forms form from the agency's onboarding WordPress, embedded the
+// same way the live site embeds them (gfembed iframe, class "gfiframe" —
+// WebflowInteractions.astro grows it to the form's height). The iframe loads
+// only once it nears the viewport, so hidden forms cost nothing.
+//
+// Ridgeline forms (live): 544 New Client Form, 545 Formulario De Nuevo Cliente,
+// 546 Additional Pet Form, 547 Formulario De Mascota Adicional,
+// 517 Application Form (careers), 620 How'd we do.
+interface Props {
+  id: number;
+  title: string; // accessible name for the iframe
+  height?: number; // starting height until the form reports its own
+}
+const { id, title, height = 600 } = Astro.props;
+---
+
+<iframe data-gf-src={`https://onboarding.apexveterinarymarketing.com/gfembed/?f=${id}`} title={title} width="100%" height={height} frameborder="0" class="gfiframe"></iframe>
+
+<script>
+  const load = (f: HTMLIFrameElement) => { if (f.dataset.gfSrc && !f.src) f.src = f.dataset.gfSrc; };
+  const frames = document.querySelectorAll<HTMLIFrameElement>("iframe[data-gf-src]");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { load(e.target as HTMLIFrameElement); io.unobserve(e.target); } }), { rootMargin: "200px" });
+    frames.forEach((f) => io.observe(f));
+  } else frames.forEach(load);
+</script>

@@ -1,0 +1,98 @@
+---
+// Runtime for every Webflow navbar on the page ([data-header]): replaces
+// webflow.js / IX2 for
+//   - "w-nav": collapses into the menu button at ≤991px (data-collapse="medium");
+//     the menu slides down inside .w-nav-overlay (400ms ease)
+//   - dropdowns (also nested) open on click (data-hover="false"); clicking
+//     outside or Escape closes them
+//   - w--current on links to the current page
+---
+
+<script>
+  // Current-page links (webflow.js adds w--current at runtime).
+  {
+    const trim = (p: string) => (p.endsWith("/") && p.length > 1 ? p.slice(0, -1) : p);
+    const here = trim(location.pathname);
+    document.querySelectorAll<HTMLAnchorElement>("[data-header] a[href], .footer a[href]").forEach((a) => {
+      const href = a.getAttribute("href")!;
+      if (href.startsWith("/") && trim(href) === here) {
+        a.classList.add("w--current");
+        a.setAttribute("aria-current", "page");
+      }
+    });
+  }
+  document.querySelectorAll<HTMLElement>("[data-header]").forEach((header) => {
+    // Dropdowns (click to toggle, data-hover="false"). Nested dropdowns stay open
+    // while a child is open; opening one closes every dropdown not containing it.
+    const dropdowns = [...header.querySelectorAll<HTMLElement>(".w-dropdown")];
+    const setOpen = (dd: HTMLElement, open: boolean) => {
+      const toggle = dd.querySelector<HTMLElement>(":scope > .w-dropdown-toggle");
+      toggle?.classList.toggle("w--open", open);
+      toggle?.setAttribute("aria-expanded", String(open));
+      dd.querySelector(":scope > .w-dropdown-list")?.classList.toggle("w--open", open);
+      dd.style.zIndex = open ? "901" : "";
+    };
+    const closeAll = (keep?: Element) => dropdowns.forEach((dd) => { if (!keep || !dd.contains(keep)) setOpen(dd, false); });
+    dropdowns.forEach((dd) => {
+      // Some hidden (.hide) dropdowns on the live navbar have no toggle at all.
+      const toggle = dd.querySelector<HTMLElement>(":scope > .w-dropdown-toggle");
+      if (!toggle) return;
+      const flip = () => {
+        const open = !toggle.classList.contains("w--open");
+        closeAll(dd);
+        setOpen(dd, open);
+        if (!open) dd.querySelectorAll<HTMLElement>(".w-dropdown").forEach((c) => setOpen(c, false));
+      };
+      toggle.addEventListener("click", (e) => { e.stopPropagation(); flip(); });
+      toggle.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+    });
+    document.addEventListener("click", (e) => { if (!header.contains(e.target as Node)) closeAll(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+
+    // Mobile menu (webflow.js w-nav): the menu moves into .w-nav-overlay and
+    // slides down from under the bar (400ms ease).
+    const btn = header.querySelector<HTMLElement>("[data-nav-button]");
+    const menu = header.querySelector<HTMLElement>("[data-nav-menu]");
+    const overlay = header.querySelector<HTMLElement>("[data-nav-overlay]");
+    if (btn && menu && overlay) {
+    const home = menu.parentElement!;
+    const anchor = menu.nextElementSibling;
+    const navClasses = (on: boolean) => {
+      menu.querySelectorAll(".w-nav-link").forEach((l) => l.classList.toggle("w--nav-link-open", on));
+      menu.querySelectorAll(".w-dropdown").forEach((d) => d.classList.toggle("w--nav-dropdown-open", on));
+      menu.querySelectorAll(".w-dropdown > .w-dropdown-toggle").forEach((d) => d.classList.toggle("w--nav-dropdown-toggle-open", on));
+      menu.querySelectorAll(".w-dropdown > .w-dropdown-list").forEach((d) => d.classList.toggle("w--nav-dropdown-list-open", on));
+    };
+    const setMenu = (open: boolean) => {
+      btn.classList.toggle("w--open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      if (open) {
+        overlay.appendChild(menu);
+        menu.setAttribute("data-nav-menu-open", "");
+        navClasses(true);
+        overlay.style.display = "block";
+        overlay.style.height = document.documentElement.scrollHeight + "px";
+        menu.style.transition = "none";
+        menu.style.transform = `translateY(-${menu.offsetHeight}px)`;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          menu.style.transition = "transform var(--motion-duration-nav) var(--motion-ease-webflow)";
+          menu.style.transform = "translateY(0)";
+        }));
+      } else {
+        closeAll();
+        menu.removeAttribute("data-nav-menu-open");
+        menu.style.transform = "";
+        menu.style.transition = "";
+        navClasses(false);
+        home.insertBefore(menu, anchor);
+        overlay.style.display = "";
+        overlay.style.height = "";
+      }
+    };
+    btn.addEventListener("click", () => setMenu(!btn.classList.contains("w--open")));
+    btn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setMenu(!btn.classList.contains("w--open")); } });
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) setMenu(false); });
+    matchMedia("(min-width: 992px)").addEventListener("change", (e) => { if (e.matches) setMenu(false); });
+    }
+  });
+</script>

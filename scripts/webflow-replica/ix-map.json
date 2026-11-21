@@ -1,0 +1,50 @@
+{
+ "byId": {
+  "044d7af3-6cfc-9cd4-1fdf-6eead66c4ab6": {
+   "data-ix": "up",
+   "data-ix-delay": "1450",
+   "data-ix-min": "768"
+  },
+  "f195941c-f31e-bad0-f538-47e74ef03389": {
+   "data-ix": "up",
+   "data-ix-delay": "200",
+   "data-ix-offset": "20",
+   "data-ix-min": "992"
+  },
+  "9b0c9485-f935-21d1-6d3d-61aaf3943a0f": {
+   "data-ix": "shrink",
+   "data-ix-offset": "20",
+   "data-ix-min": "992"
+  },
+  "e5aa2543-ac3a-5654-a9c2-6ff5766c62de": {
+   "data-ix": "shrink",
+   "data-ix-delay": "200",
+   "data-ix-offset": "20",
+   "data-ix-min": "992"
+  },
+  "d53bcc0b-5f4f-afed-020f-78086ff598d7": {
+   "data-ix": "up",
+   "data-ix-delay": "200",
+   "data-ix-offset": "20",
+   "data-ix-min": "992"
+  },
+  "5ba16959-746b-c90e-ec6b-4e21b7a99da0": {
+   "data-ix": "shrink",
+   "data-ix-delay": "200",
+   "data-ix-offset": "20",
+   "data-ix-min": "992"
+  }
+ },
+ "bySel": {
+  ".page-header-fade-out-block": {
+   "data-ix": "fade-out",
+   "data-ix-delay": "400"
+  },
+  ".page-header-content": {
+   "data-ix": "up",
+   "data-ix-delay": "200",
+   "data-ix-offset": "20",
+   "data-ix-min": "992"
+  }
+ }
+}

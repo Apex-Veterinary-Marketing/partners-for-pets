@@ -1,0 +1,12 @@
+# Real 301s for old partnersforpetsal.com (Webflow) URLs, served by Cloudflare
+# Workers static assets. Mirrors `redirects` in astro.config.mjs (which only
+# emits meta-refresh pages) — keep the two in sync.
+/practice-information/partners-for-pets / 301
+/practice-social-links/facebook / 301
+/practice-social-links/google / 301
+/practice-social-links/instagram / 301
+/practice-information-montgomery/partners-for-pets /montgomery/home-vet-near-me 301
+/practice-social-links-montgomery/facebook /montgomery/home-vet-near-me 301
+/practice-social-links-montgomery/google /montgomery/home-vet-near-me 301
+/practice-social-links-montgomery/instagram /montgomery/home-vet-near-me 301
+/contact-us /general-information-request 301

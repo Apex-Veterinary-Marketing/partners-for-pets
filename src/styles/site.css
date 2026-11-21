@@ -1,0 +1,145 @@
+/*
+ * PARTNERS FOR PETS — site stylesheet (Webflow replica).
+ *
+ * This site is an exact replica of the client's live Webflow build
+ * (partnersforpetsal.com, Webflow site 62f1c781e6b906a2d5b39386 — the agency's
+ * V2-family vet template). site-webflow.css is that site's own stylesheet
+ * converted to the token contract:
+ *   - every color is a token (the live "Base" variables, mirrored in
+ *     tokens.css Tier 1; other literals = the --wf-* replica tokens)
+ *   - Webflow's #w-node-* grid-placement ids became .w-node-* classes
+ *   - images are self-hosted under /images/site/
+ * Webflow's framework CSS (normalize + .w-* widgets) is vendor code and is
+ * served unchanged from public/css/webflow.css.
+ *
+ * Class names match the Webflow Designer 1:1. Below the import: the live site's
+ * Project Settings → Custom Code and replica-only runtime states.
+ */
+@import "./site-webflow.css";
+
+/* ---------------------------------------------------------------------------
+ * Site-wide custom code (Webflow: Project Settings → Custom Code)
+ * ------------------------------------------------------------------------ */
+html {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+.nav-call-desktop .button {
+  padding: 0.5em 0;
+  font-size: 1.125em;
+}
+.nav-actions-contact-mobile .button {
+  padding: 1em 1em;
+  font-size: 0.9em;
+}
+
+/* Custom bullets (paw prints) in rich text */
+.services-content-rt ul,
+.content-rt ul {
+  padding-left: 0.5em;
+  list-style: none;
+}
+.services-content-rt ul li,
+.content-rt ul li {
+  position: relative;
+  padding-left: 2em;
+  list-style: none;
+  vertical-align: top;
+  margin-top: 1em;
+  margin-bottom: 1em;
+}
+.services-content-rt ul li::before,
+.content-rt ul li::before {
+  content: url("/images/site/template-bullet-paw.svg");
+  position: absolute;
+  top: -0.375em;
+  bottom: auto;
+  left: 0;
+  right: auto;
+  font-weight: bold;
+  font-size: 2em;
+  width: 0.6em;
+}
+.services-content-rt ul li:nth-child(odd)::before,
+.content-rt ul li:nth-child(odd)::before {
+  content: url("/images/site/template-bullet-paw2.svg");
+}
+
+/* UserWay accessibility button position (live footer custom code). */
+body .uwy.userway_p1 .userway_buttons_wrapper {
+  top: auto !important;
+  right: auto !important;
+  left: 4.5em !important;
+  bottom: 1.25em !important;
+}
+@media only screen and (min-width: 200px) and (max-width: 767px) {
+  body .uwy.userway_p1 .userway_buttons_wrapper {
+    top: auto !important;
+    right: -2em !important;
+    left: auto !important;
+    bottom: 18px !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * IX2 states (replaces webflow.js interactions; see WebflowInteractions.astro)
+ * ------------------------------------------------------------------------ */
+/* "Header" (page scroll): the .navbar-slidein-2 location switcher starts
+   collapsed and invisible; WebflowInteractions grows it to 3em / opacity 1
+   over the first 5% of the page scroll. */
+.w-mod-js [data-header-scroll] .navbar-slidein-2 {
+  width: 100%;
+  height: 0em;
+  opacity: 0;
+}
+
+/* "Home Hero Block" / "… Inactive" (≥480px): each location column starts
+   covered by its color overlay with the CTA hidden; hovering the column fades
+   the overlay out and the CTA in (500ms), leaving reverses it. */
+@media (min-width: 480px) {
+  .home-hero-column .home-hero-block-overlay,
+  .home-hero-column .button-white-outline {
+    transition: opacity var(--motion-duration-slide) linear;
+  }
+  .w-mod-js .home-hero-column .button-white-outline {
+    opacity: 0;
+  }
+  .home-hero-column:hover .home-hero-block-overlay {
+    opacity: 0;
+  }
+  .w-mod-js .home-hero-column:hover .button-white-outline {
+    opacity: 1;
+  }
+}
+
+/* "Office Gallery Hover In/Out": the photo zooms to 1.125 and the overlay fades in (500ms). */
+.office-gallery-lightbox .office-gallery-thumbnail {
+  transition: transform var(--motion-duration-slide) linear;
+}
+.office-gallery-lightbox:hover .office-gallery-thumbnail {
+  transform: scale(1.125);
+}
+.office-gallery-lightbox .office-gallery-lightbox-overlay {
+  opacity: 0;
+  transition: opacity var(--motion-duration-slide) linear;
+}
+.office-gallery-lightbox:hover .office-gallery-lightbox-overlay {
+  opacity: 1;
+}
+
+/* FAQ accordions (IX2 "Accordion Open/Close"): closed until the item is
+   clicked; the arrow turns 180deg (500ms, linear — IX2's empty easing). The
+   answer and the arrow are separate states (a 2nd click elsewhere can close an
+   answer while its arrow stays turned — WebflowInteractions.astro). */
+.w-mod-js .accordion-trigger .accordion-content {
+  display: none;
+}
+.accordion-trigger.is-open .accordion-content {
+  display: block;
+}
+.accordion-trigger .accordion-icon {
+  transition: transform var(--motion-duration-slide) linear;
+}
+.accordion-trigger.icon-open .accordion-icon {
+  transform: rotate(180deg);
+}

@@ -7,7 +7,8 @@
  * (/services/dental-care, /images/x.png, …) resolves to a file in dist/.
  * External URLs, mailto:, tel:, data: and #anchors are ignored.
  *
- * Also checks that every tel: link on the site dials ONE number — the one
+ * Also checks that every tel: link on the site dials ONE number (links marked
+ * data-tel-external — other organizations' numbers — excepted) — the one
  * phoneHref() produces (site.callTrackingNumber, else site.phoneNumber). A
  * second number means a link was built by hand and skips call tracking.
  *
@@ -46,9 +47,14 @@ let checked = 0;
 for (const file of files) {
   const page = "/" + path.relative(dist, file).split(path.sep).join("/").replace(/index\.html$/, "");
   const html = fs.readFileSync(file, "utf8");
+  // Links to OTHER organizations' phones (e.g. emergency hospitals, a fax line)
+  // are marked data-tel-external and don't count toward the one-number rule.
+  const external = new Set([...html.matchAll(/<a\b[^>]*\bdata-tel-external\b[^>]*>/g)].map((m) => m[0].match(/href="tel:([^"]+)"/)?.[1]).filter(Boolean));
   for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
-    const url = match[1];
-    if (url.startsWith("tel:")) {
+    // an attribute value is HTML: the browser decodes &amp; before requesting it
+    // (a live image file name has a literal "&": "…Care & Counseling.svg")
+    const url = match[1].replace(/&amp;/g, "&");
+    if (url.startsWith("tel:") && !external.has(url.slice(4))) {
       const num = url.slice(4);
       if (!telNumbers.has(num)) telNumbers.set(num, new Set());
       telNumbers.get(num).add(page);

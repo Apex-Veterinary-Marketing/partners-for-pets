@@ -1,44 +1,38 @@
 ---
-// CMS-powered: blog posts filtered to one category. Grounded in the real V2
-// export's detail_blog-categories.html — same .blog-posts grid of
-// .blog-posts-card as blog.html, just pre-filtered — reuses
-// BlogGrid/BlogCard rather than inventing new markup. Empty-state message
-// mirrors the export's w-dyn-empty "No items found." fallback.
-//
-// Only categories with at least one published post get a page, so an empty
-// category (vet sites don't use categories; the placeholder file stays for
-// structure) never ships a thin page or a sitemap entry.
+// /blog-categories/<slug> — exact replica of the live Webflow "Blog Categories
+// Template", written from the ported sample (client-docs/samples/blog-categories_category-1.astro):
+// default cover header with the category name, then the category's posts —
+// newest CREATED first (this list's live sort), limit 10, 2 per page
+// (?7df88851_page=N), every card linking to "#" as on live. Page title = the
+// site name (no SEO settings on the live template).
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import PageHeaderBanner from "../../components/PageHeaderBanner.astro";
-import BlogGrid from "../../components/BlogGrid.astro";
-import { getAllBlogCategories, getBlogCategoryBySlug } from "../../lib/data/blogCategories";
+import WfPagedList from "../../components/WfPagedList.astro";
+import { getAllBlogCategories } from "../../lib/data/blogCategories";
 import { getPostsByCategory } from "../../lib/data/blog";
+import { getSiteInfo } from "../../lib/data/site";
 
 export async function getStaticPaths() {
   const categories = await getAllBlogCategories();
-  const withPosts = [];
-  for (const category of categories) {
-    if ((await getPostsByCategory(category.id)).length > 0) withPosts.push(category);
-  }
-  return withPosts.map((category) => ({ params: { slug: category.id }, props: { category } }));
+  return categories.map((category) => ({ params: { slug: category.id }, props: { category } }));
 }
 
 const { category } = Astro.props;
-const posts = await getPostsByCategory(category.id);
+const site = await getSiteInfo();
+const posts = (await getPostsByCategory(category.id))
+  .sort((a, b) => (b.data.createdOn?.valueOf() ?? 0) - (a.data.createdOn?.valueOf() ?? 0))
+  .slice(0, 10);
 ---
 
-<BaseLayout title={category.data.name} description={`${category.data.name} articles`}>
-  <PageHeaderBanner heading={category.data.name} />
-  <div class="page-section">
-    {posts.length > 0 ? (
-      <BlogGrid posts={posts} />
-    ) : (
-      <p class="page-section__empty">No items found.</p>
-    )}
-  </div>
+<BaseLayout title={site.practiceName} titleTemplate="full" description="" contentClass="content">
+<div class="page-header">
+<div class="container w-container">
+<div data-ix="up" data-ix-delay="200" data-ix-offset="20" data-ix-min="992" class="page-header-content">
+<h1>{category.data.name}</h1></div></div>
+<div class="page-header-overlay"></div>
+<img src="/images/site/template-main-cover-image.jpg" loading="lazy" alt="" class="page-header-background-image" />
+<img src="/images/site/Partners for pets-white.svg" loading="lazy" width="300" height="56" alt="" class="hero-deco-desktop" />
+<img src="/images/site/Partners for pets-white.svg" loading="lazy" width="300" height="56" alt="" class="hero-deco-mobile" /></div>
+<div class="general-section">
+<div class="container w-container">
+<WfPagedList posts={posts} pageKey="7df88851" link="#" /></div></div>
 </BaseLayout>
-
-<style>
-  .page-section { max-width: var(--container-max); margin-inline: auto; padding: var(--space-xl) var(--space-md); }
-  .page-section__empty { color: var(--text-muted); text-align: center; }
-</style>
