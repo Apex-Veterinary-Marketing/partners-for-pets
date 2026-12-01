@@ -419,6 +419,9 @@ const site = await getSiteInfo();
     const pets = { neutral: widget.querySelector<HTMLElement>(".rm-pet.neutral"), happy: widget.querySelector<HTMLElement>(".rm-pet.happy"), sad: widget.querySelector<HTMLElement>(".rm-pet.sad") };
     const fade = "opacity var(--motion-duration-slide) var(--motion-ease-webflow)";
     const showPanel = (i: number, pet: keyof typeof pets, instant = false) => {
+      // replica-only: the feedback-form step (Gravity Form 1098) gets a wider,
+      // height-capped card (styles/site.css .rm-modal--form)
+      setTimeout(() => modal.classList.toggle("rm-modal--form", i === 2), instant ? 0 : 200);
       panels.forEach((p, k) => {
         if (!p) return;
         p.style.transition = instant ? "none" : fade;

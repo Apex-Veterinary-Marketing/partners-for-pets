@@ -1,4 +1,4 @@
-/* partnersforpetsal.com site stylesheet (live partners-for-pets.shared.2a0c85427.css after :root), converted to tokens by scripts/webflow-replica/convert-css.mjs. Do not hand-edit; regenerate. */
+/* partnersforpetsal.com site stylesheet (live partners-for-pets.shared.e2abf3110.css after :root), converted to tokens by scripts/webflow-replica/convert-css.mjs. Do not hand-edit; regenerate. */
 
 .w-pagination-wrapper {
   flex-wrap: wrap;
@@ -182,6 +182,9 @@ blockquote {
   grid-template-columns: 1fr 1fr 1fr 1fr;
   grid-auto-columns: 1fr;
   display: grid;
+}
+.grid-4.patient-form-grid {
+  grid-template-columns: 1fr 1fr 1fr;
 }
 .grid-5 {
   grid-column-gap: 2em;
@@ -3056,9 +3059,9 @@ blockquote {
     line-height: 1.1;
   }
 }
-.w-node-_949ac912-66db-3af2-4f7f-6c22aeb9fcb6-72b3938e {
-  grid-area: span 1 / span 1 / span 1 / span 1;
-  align-self: center;
+.w-node-_333ae043-490b-b697-8c50-4a1a837b3932-0db39391,
+.w-node-_4387fa31-d6a0-a14e-b774-544cb7844076-0db39391 {
+  align-self: start;
 }
 .w-node-_8f69be52-3f32-ea1f-e88d-83922ee4d40f-2ee4d40c,
 .w-node-_8f69be52-3f32-ea1f-e88d-83922ee4d417-2ee4d40c,
@@ -3066,17 +3069,8 @@ blockquote {
 .w-node-_8f69be52-3f32-ea1f-e88d-83922ee4d423-2ee4d40c,
 .w-node-_8f69be52-3f32-ea1f-e88d-83922ee4d429-2ee4d40c,
 .w-node-_8f69be52-3f32-ea1f-e88d-83922ee4d431-2ee4d40c,
-.w-node-_8d2a32e6-c560-7f26-2c88-d4084db49029-4db49026,
-.w-node-df77f689-c89f-148d-c103-240a4b6e8afb-4db49026,
-.w-node-_2fd92802-b2f9-75d7-333f-2a91916beb19-4db49026,
-.w-node-_3d02aae7-fcf7-d7ba-0587-87fd86cd8ce2-4db49026,
-.w-node-_263eb6cf-e2da-6797-d558-ad0b24804030-2480402b,
 .w-node-_38584bdf-be76-b8b1-426b-c9253973b1f0-514feb9b {
   grid-area: span 1 / span 1 / span 1 / span 1;
-}
-.w-node-_333ae043-490b-b697-8c50-4a1a837b3932-0db39391,
-.w-node-_4387fa31-d6a0-a14e-b774-544cb7844076-0db39391 {
-  align-self: start;
 }
 .w-node-ae8da7a8-bc66-cdeb-b905-9e9bac68fd0a-a6b3938a {
   grid-area: span 1 / span 2 / span 1 / span 2;
@@ -3126,7 +3120,13 @@ blockquote {
 .w-node-a1c52ea9-0503-c748-01c0-04a915ed2b77-15ed2b61,
 .w-node-a1c52ea9-0503-c748-01c0-04a915ed2b83-15ed2b61,
 .w-node-a1c52ea9-0503-c748-01c0-04a915ed2b8f-15ed2b61,
+.w-node-_263eb6cf-e2da-6797-d558-ad0b24804030-2480402b,
+.w-node-_263eb6cf-e2da-6797-d558-ad0b24804031-2480402b,
 .w-node-_69430504-140a-735a-87d7-90971abb36e2-e750bc79,
+.w-node-_8d2a32e6-c560-7f26-2c88-d4084db49029-4db49026,
+.w-node-df77f689-c89f-148d-c103-240a4b6e8afb-4db49026,
+.w-node-_2fd92802-b2f9-75d7-333f-2a91916beb19-4db49026,
+.w-node-_3d02aae7-fcf7-d7ba-0587-87fd86cd8ce2-4db49026,
 .w-node-_1af8810d-468f-7211-c72f-f18b34ffb3fb-8fb39394,
 .w-node-_02b94a6d-5e7b-7808-8f92-eb7e556dd0f8-8fb39394,
 .w-node-d414130c-01d5-9003-29e8-416f06a645db-8fb39394 {
@@ -3219,12 +3219,6 @@ blockquote {
   }
 }
 @media screen and (max-width: 767px) {
-  .w-node-b879b702-e66e-a3e9-7502-2443d2416264-72b3938e {
-    order: 9999;
-  }
-  .w-node-eddae520-f452-ffb3-6f93-85807007159e-72b3938e {
-    order: -9999;
-  }
   .w-node-_36f3f95b-38dd-c7ea-9f95-3a164a339a8f-a6b3938a,
   .w-node-_52036c58-930e-4f10-afa5-3a279066cf56-a6b3938a,
   .w-node-_207a996d-7bd8-3bf1-7410-b1355fca4153-a6b3938a,

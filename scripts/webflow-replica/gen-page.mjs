@@ -7,8 +7,8 @@
 //   own header/footer inline (the landing page has its own variants).
 // - IX2 interactions → data-ix* attributes (ix.mjs), images local, the practice
 //   phone/email from site.ts (port.mjs).
-// - Native Webflow forms get data-mailto-form (mailed to site.email until the
-//   Gravity Forms replacements exist); Gravity Forms embeds → <GfEmbed>.
+// - Native Webflow forms → their Gravity Forms replacements (gf-forms.mjs);
+//   Gravity Forms embeds already on the live page → <GfEmbed>.
 // - <title>, meta description, a non-default og:image and the page's own
 //   JSON-LD / conversion-tracking scripts (Webflow page custom code) are kept.
 import fs from "node:fs";
@@ -17,6 +17,7 @@ import os from "node:os";
 import { execFileSync } from "node:child_process";
 import { fixWhitespace } from "./fix-ws.mjs";
 import { markIx } from "./ix.mjs";
+import { swapForms } from "./gf-forms.mjs";
 
 const [, , src, out] = process.argv;
 const opt = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -76,6 +77,8 @@ body = fixWhitespace(body)
     (m, id, h) => `<GfEmbed id={${id}} title={${JSON.stringify(title.split(/ [|I] /)[0].trim())}} height={${h}} />`)
   .replace(/><(?=div|section|a |h[1-6]|p[ >]|img|form|nav|ul|figure|iframe)/g, ">\n<")
   .trim();
+// Webflow forms → their Gravity Forms replacements (gf-forms.mjs: 1099 / 1100)
+[body] = swapForms(body);
 // A page's own navbar (--chrome=none) gets the same IX2 header scroll fade
 // ("Header Menu Animation 2") as the shared Header.
 if (ownChrome) body = body.replace(/<nav class="navbar ([^"]*)">/, '<nav class="navbar $1" data-header data-header-scroll>');

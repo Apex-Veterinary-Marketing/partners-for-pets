@@ -143,3 +143,28 @@ body .uwy.userway_p1 .userway_buttons_wrapper {
 .accordion-trigger.icon-open .accordion-icon {
   transform: rotate(180deg);
 }
+
+/* "How Did We Do?" popup, "What Can We Improve?" step (replica-only): the
+   Gravity Form (1098) that replaced the Webflow form is taller, so on this step
+   the 600px card is wider (shorter form), pushed down by the pup's height so
+   card + pup sit centered, and the content scrolls inside the height left. */
+.rm-modal.main.rm-modal--form {
+  width: min(92vw, 760px);
+  max-width: none;
+  margin-top: 6em;
+}
+.rm-modal.main.rm-modal--form .rm-modal-wrapper {
+  min-height: 0;
+  max-height: calc(100vh - 8em);
+  max-height: calc(100dvh - 8em);
+  overflow-y: auto;
+  align-items: flex-start;
+  border-radius: 1em;
+}
+@media screen and (max-width: 767px) {
+  .rm-modal.main.rm-modal--form { margin-top: 3em; }
+  .rm-modal.main.rm-modal--form .rm-modal-wrapper {
+    max-height: calc(100vh - 5em);
+    max-height: calc(100dvh - 5em);
+  }
+}

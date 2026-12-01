@@ -41,8 +41,9 @@ Pages (live downloads in client-docs/live/pages/, "/" → "_"):
 
 - `node scripts/webflow-replica/gen-all.mjs` ports every static page with
   `gen-page.mjs` (images local, phone/email from site.ts, IX2 as `data-ix*`
-  attributes via ix.mjs, Webflow forms → data-mailto-form until the Gravity
-  Forms exist, Gravity Forms embeds → `<GfEmbed>`, the Cherry page widget kept
+  attributes via ix.mjs, Webflow forms → their Gravity Forms (gf-forms.mjs:
+  1098 review popup, 1099 General Information Request, 1100 Montgomery
+  Appointment Request), live Gravity Forms embeds → `<GfEmbed>`, the Cherry page widget kept
   verbatim, title/description/og:image, chrome variant, header scroll).
   `gen-page.mjs <live.html> <out.astro> --bare` = the 404 (no chrome).
 - `node scripts/webflow-replica/splice-blog-lists.mjs` builds /blog and
@@ -74,5 +75,5 @@ Pages (live downloads in client-docs/live/pages/, "/" → "_"):
 Runtime: `NavRuntime.astro` (w-nav, click dropdowns incl. nested, w--current) and
 `WebflowInteractions.astro` (entrances, header location bar on scroll, popup modal
 close, FAQ accordions with the live close-all quirk, lightbox, review widget,
-Google reviews badge, Gravity Forms auto-height, mailto forms) replace webflow.js
+Google reviews badge, Gravity Forms auto-height) replace webflow.js
 + IX2; hover states (hero columns, gallery) are CSS in styles/site.css.

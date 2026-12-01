@@ -3,7 +3,7 @@
 // the ported sample (client-docs/samples/blog_cold-weather-pet-care-tips-for-pike-road.astro):
 // title, (empty) author line + the post date (its Date field, else Published On),
 // the thumbnail, the body, then "Our Latest Stories" — the 3 newest posts by Date
-// (this one marked current), cards without summaries.
+// (this one marked current), cards with their summaries (added on live 2026-12-01).
 // Like live, the page title is the site name and there's no meta description
 // (the template's SEO settings are empty; the CMS Title Tag / Meta Description
 // fields are unused on live). The share image is the post thumbnail (live has none).
@@ -45,5 +45,5 @@ const d = post.data;
 <div class="container w-container">
 <h2 class="display-2 text-center">Our Latest Stories</h2>
 <div class="blog-posts mt-3 w-dyn-list">
-<div role="list" class="grid-3 w-dyn-items">{latest.map((p) => <WfBlogCard post={p} summary={false} current={p.id === post.id} />)}</div></div></div></div>
+<div role="list" class="grid-3 w-dyn-items">{latest.map((p) => <WfBlogCard post={p} current={p.id === post.id} />)}</div></div></div></div>
 </BaseLayout>
