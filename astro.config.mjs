@@ -118,8 +118,8 @@ export default defineConfig({
     "/practice-social-links-montgomery/facebook": "/montgomery/home-vet-near-me",
     "/practice-social-links-montgomery/google": "/montgomery/home-vet-near-me",
     "/practice-social-links-montgomery/instagram": "/montgomery/home-vet-near-me",
-    // Contact Us: still served on live (in its sitemap) but set to draft in Webflow
-    // on 2026-11-21 — not ported; the menus' "Contact" goes to this page.
-    "/contact-us": "/general-information-request",
+    // No /contact-us page on this site (client, 2026-12-01: only
+    // /general-information-request). The old URL is a real 301 in
+    // public/_redirects only — no page is built for it.
   },
 });

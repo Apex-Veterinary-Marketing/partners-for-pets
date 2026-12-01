@@ -30,11 +30,11 @@ const found = [];
 if (!found.length) throw new Error(`no element with class "${start}"`);
 const root = outerAll ? { type: 0, children: found } : found[0];
 
-// Client instruction (2026-11-21): one practice number everywhere — the Twilio
-// display (334) 264-2414, dialing +13343669961. Live shows the Pike Road number
+// Client instruction (2026-12-01): one practice number everywhere — the Webflow
+// Practice Information values, shown (334) 218-4500, dialing +13344215170. Live shows the Pike Road number
 // (334) 218-4500 (tel +13344215170) on its pages and the Montgomery one
 // (334) 264-2414 (tel +13343669961) on /montgomery/*; both become site.ts's.
-const PHONE_SHOWN = "(334) 264-2414";
+const PHONE_SHOWN = "(334) 218-4500";
 const PRACTICE_TELS = ["tel:+13344215170", "tel:+13343669961", "tel:+13342184500", "tel:+13342642414"];
 // Every spelling of either location's number on the live site is shown as PHONE_SHOWN.
 const PHONE_ANY = /\(?334\)?[\s.-]*(?:218[\s.-]*4500|264[\s.-]*2414)/g;

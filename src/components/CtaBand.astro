@@ -12,7 +12,7 @@ export interface Props {
   ctaHref?: string;
 }
 const site = await getSiteInfo();
-const { heading, text, ctaText = site.bookingLabel || "Book Now", ctaHref = site.bookingUrl || "/contact-us" } = Astro.props;
+const { heading, text, ctaText = site.bookingLabel || "Book Now", ctaHref = site.bookingUrl || "/general-information-request" } = Astro.props;
 ---
 
 <section class="cta-band">

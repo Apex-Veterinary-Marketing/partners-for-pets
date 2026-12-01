@@ -25,7 +25,8 @@ const PAGES = {
   "montgomery/photo-gallery-montgomery": "montgomery/photo-gallery-montgomery",
   "montgomery/faq-montgomery": "montgomery/faq-montgomery",
   "montgomery/new-client-form-montgomery": "montgomery/new-client-form-montgomery",
-  "montgomery/contact-us-montgomery": "montgomery/contact-us-montgomery",
+  // montgomery/contact-us-montgomery: not ported — deleted at the client's request
+  // (2026-12-01; nothing linked to it). public/_redirects 301s it to /general-information-request.
   "montgomery/services-montgomery": "montgomery/services-montgomery",
   "montgomery/meet-our-team-in-montgomery": "montgomery/meet-our-team-in-montgomery",
   "montgomery/home-vet-near-me": "montgomery/home-vet-near-me",

@@ -85,12 +85,12 @@ export const siteInfo: SiteInfo = {
   // 62f1c781e6b906a2d5b39386). Re-check against the CMS record itself (Webflow
   // connector) — email in particular is not published anywhere on the live site.
   practiceName: "Partners for Pets",
-  // Client instruction (2026-11-21): the client routes calls through Twilio —
-  // every page shows (334) 264-2414 and every tel: link dials +13343669961
-  // (live shows (334) 218-4500 on the Pike Road pages; both are replaced).
-  phoneNumber: "(334) 264-2414",
-  // Twilio tracking number: every tel: link dials it (phoneHref).
-  callTrackingNumber: "+13343669961",
+  // The Webflow Practice Information values (client, 2026-12-01): every page
+  // shows (334) 218-4500 and every tel: link dials the call-tracking number
+  // +13344215170 — the Montgomery pages too (one practice number site-wide).
+  phoneNumber: "(334) 218-4500",
+  // Call-tracking number: every tel: link dials it (phoneHref).
+  callTrackingNumber: "+13344215170",
   address: "11123 Chantilly Parkway Unit G",
   addressLine2: "Pike Road, AL 36064",
   addressLocality: "Pike Road",

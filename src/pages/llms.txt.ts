@@ -38,7 +38,7 @@ export const GET: APIRoute = async ({ site }) => {
   lines.push(`- [Meet the Team](${url("/meet-the-team")})`);
   lines.push(`- [Services](${url("/services")})`);
   lines.push(`- [FAQ](${url("/faq")})`);
-  lines.push(`- [Contact](${url("/contact-us")})`);
+  lines.push(`- [Contact](${url("/general-information-request")})`);
   lines.push(`- [Blog](${url(BLOG_BASE)})`);
   lines.push("");
 

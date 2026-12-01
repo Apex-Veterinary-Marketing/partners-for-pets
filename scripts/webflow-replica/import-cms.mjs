@@ -28,12 +28,13 @@ const small = JSON.parse(fs.readFileSync(path.join(srcDir, "small.json"), "utf8"
 const FILES = { services: "services", "services-montgomery": "services-montgomery", blogs: "blogs" };
 const load = (n) => (FILES[n] ? JSON.parse(fs.readFileSync(path.join(srcDir, `${FILES[n]}.json`), "utf8")) : small[n]).filter((i) => i.lastPublished && !i.isArchived);
 // Client instruction (2026-11-21): one practice number everywhere — shown as
-// (334) 264-2414, dialing the Twilio number +13343669961 (site.ts).
-const TEL = "tel:+13343669961";
-const PHONE_SHOWN = "(334) 264-2414";
+// (334) 218-4500, dialing the call-tracking number +13344215170 (site.ts;
+// the Webflow Practice Information values — client, 2026-12-01).
+const TEL = "tel:+13344215170";
+const PHONE_SHOWN = "(334) 218-4500";
 
 // every text field (titles, meta descriptions, summaries) shows the one practice number
-const showPhone = (s) => s.replace(/\(?334\)?[\s.-]*(?:218[\s.-]*45(?:00|17)|264[\s.-]*2414)/g, "(334) 264-2414");
+const showPhone = (s) => s.replace(/\(?334\)?[\s.-]*(?:218[\s.-]*45(?:00|17)|264[\s.-]*2414)/g, PHONE_SHOWN);
 const q = (s) => JSON.stringify(typeof s === "string" ? showPhone(s) : s ?? "");
 async function download(url, dir, base) {
   const ext = (decodeURIComponent(url).match(/\.(jpe?g|png|webp|avif|gif|svg)$/i)?.[1] || "jpg").toLowerCase();
@@ -54,7 +55,7 @@ const PRACTICE = /218\D*45(?:00|17)|421\D*5170|264\D*2414|366\D*9961/; // either
 const fixTel = (html) => (html || "")
   // a live link typed as href="http://+13344215170" is a call link
   .replace(/href="https?:\/\/(\+1\d{10})\/?"/g, 'href="tel:$1"')
-  // Every call link whose text or href is a practice number dials the Twilio
+  // Every call link whose text or href is a practice number dials the tracking
   // number. The live rich text has broken hrefs (28 posts show (334) 218-4500
   // but dial +13342184517; both spay/neuter pages dial a 760 number), so the
   // link TEXT decides first, then the href. Anything else is another org's.

@@ -4,7 +4,7 @@ customName: "In-Clinic Diagnostics"
 serviceIcon: "../../assets/services-montgomery/pet-diagnostics-lab-near-me-e-icon.svg"
 pageHeaderImage: "../../assets/services-montgomery/pet-diagnostics-lab-near-me-e-header.jpeg"
 contentBlocks:
-  - body: "<h2 id=\"\">Veterinary Diagnostic Laboratory in Montgomery, LA</h2><p id=\"\">Our diagnostic laboratory allows us to perform many types of testing that can aid in the diagnosis and treatment of your pet. Our state-of-the-art equipment allows us to diagnose your pet in-house in most cases. With serious illnesses that need diagnostics, time is of the essence. Call us now for more information at <a id=\"\" href=\"tel:+13343669961\">(334) 264-2414</a>.</p><p id=\"\">‍</p>"
+  - body: "<h2 id=\"\">Veterinary Diagnostic Laboratory in Montgomery, LA</h2><p id=\"\">Our diagnostic laboratory allows us to perform many types of testing that can aid in the diagnosis and treatment of your pet. Our state-of-the-art equipment allows us to diagnose your pet in-house in most cases. With serious illnesses that need diagnostics, time is of the essence. Call us now for more information at <a id=\"\" href=\"tel:+13344215170\">(334) 218-4500</a>.</p><p id=\"\">‍</p>"
     image: "../../assets/services-montgomery/pet-diagnostics-lab-near-me-e-1.jpeg"
   - body: "<p id=\"\">Vet Lab Tests Performed in Montgomery Include:</p><ul id=\"\"><li id=\"\">Blood Tests</li><li id=\"\">Urine Tests</li><li id=\"\">Virus Tests</li></ul>"
     image: "../../assets/services-montgomery/pet-diagnostics-lab-near-me-e-2.jpeg"

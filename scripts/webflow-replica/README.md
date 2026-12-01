@@ -15,8 +15,8 @@ Partners for Pets specifics:
   holds the callbar, the "How Did We Do?" widget, the hidden popup modal, the
   pharmacy buttons and (Pike Road only) the floating Google reviews badge.
   Services Categories pages have no .content (gen-page ports body minus chrome).
-- One practice number everywhere (client's Twilio): shown (334) 264-2414, every
-  tel: dials +13343669961 (site.ts). port.mjs / import-cms.mjs map both live
+- One practice number everywhere (Webflow Practice Information): shown
+  (334) 218-4500, every tel: dials +13344215170 (site.ts). port.mjs / import-cms.mjs map both live
   location numbers (and the live 218-4517 typo) to it.
 - The header's location bar (.navbar-slidein-2) slides in on scroll (IX2 "Header")
   only on pages that have that live event; others pass headerScroll={false}

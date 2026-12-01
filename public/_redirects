@@ -9,4 +9,9 @@
 /practice-social-links-montgomery/facebook /montgomery/home-vet-near-me 301
 /practice-social-links-montgomery/google /montgomery/home-vet-near-me 301
 /practice-social-links-montgomery/instagram /montgomery/home-vet-near-me 301
+# No /contact-us page exists (client: only /general-information-request); this
+# 301 only sends old links and search results there. Intentionally NOT in
+# astro.config.mjs `redirects`, which would build a page at /contact-us.
 /contact-us /general-information-request 301
+# The Montgomery contact page was deleted too (client, 2026-12-01; nothing linked to it).
+/montgomery/contact-us-montgomery /general-information-request 301

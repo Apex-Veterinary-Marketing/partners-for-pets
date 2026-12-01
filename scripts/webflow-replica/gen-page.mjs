@@ -45,7 +45,7 @@ html = html.replace(/<form id="([^"]*)"/g, '<form data-mailto-form id="$1"');
 
 const meta = (re) => (html.match(re)?.[1] ?? "").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 const title = meta(/<title>([^<]*)<\/title>/);
-const desc = meta(/<meta content="([^"]*)" name="description"/).replace(/\(?334\)?[\s.-]*(?:218[\s.-]*4500|264[\s.-]*2414)/g, "(334) 264-2414");
+const desc = meta(/<meta content="([^"]*)" name="description"/).replace(/\(?334\)?[\s.-]*(?:218[\s.-]*4500|264[\s.-]*2414)/g, "(334) 218-4500");
 const bodyClass = html.match(/<body class="([^"]*)"/)?.[1];
 const tmp = path.join(os.tmpdir(), `gen-${process.pid}.html`);
 fs.writeFileSync(tmp, html);
