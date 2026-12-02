@@ -30,14 +30,18 @@ const found = [];
 if (!found.length) throw new Error(`no element with class "${start}"`);
 const root = outerAll ? { type: 0, children: found } : found[0];
 
-// Client instruction (2026-12-01): one practice number everywhere — the Webflow
-// Practice Information values, shown (334) 218-4500, dialing +13344215170. Live shows the Pike Road number
-// (334) 218-4500 (tel +13344215170) on its pages and the Montgomery one
-// (334) 264-2414 (tel +13343669961) on /montgomery/*; both become site.ts's.
-const PHONE_SHOWN = "(334) 218-4500";
-const PRACTICE_TELS = ["tel:+13344215170", "tel:+13343669961", "tel:+13342184500", "tel:+13342642414"];
-// Every spelling of either location's number on the live site is shown as PHONE_SHOWN.
-const PHONE_ANY = /\(?334\)?[\s.-]*(?:218[\s.-]*4500|264[\s.-]*2414)/g;
+// Two locations, two Webflow records (client, 2026-12-01: Montgomery keeps its
+// own number and tracking). Each element keeps the location the live site
+// gives it — e.g. the Montgomery header shows Montgomery's number, while the
+// callbar dials Pike Road's tracking number on every page:
+//   Pike Road  (Practice Information)       (334) 218-4500 → site.ts       {site.phoneNumber} / {tel}
+//   Montgomery (Practice Info- Montgomery)  (334) 264-2414 → montgomery.ts {mont.phoneNumber} / {montTel}
+// Montgomery call links are marked data-tel-external so check:links keeps
+// site.ts's tracking number as the site's main one.
+const PIKE_TELS = ["tel:+13344215170", "tel:+13342184500"];
+const MONT_TELS = ["tel:+13343669961", "tel:+13342642414"];
+const PIKE_PHONE = /\(?334\)?[\s.-]*218[\s.-]*4500/g;
+const MONT_PHONE = /\(?334\)?[\s.-]*264[\s.-]*2414/g;
 const EMAIL = "__no_email_on_live_site__"; // the live site publishes no practice email
 const local = (u) => {
   // (background-video URLs encode the folder slash as %2F)
@@ -51,7 +55,7 @@ function clean(n) {
   if (!n.children) return;
   n.children = n.children.filter((c) => {
     if (c.type === TEXT_NODE) {
-      c.value = c.value.replace(/\{/g, "&#123;").replace(/\}/g, "&#125;").replace(PHONE_ANY, PHONE_SHOWN).split(PHONE_SHOWN).join("{site.phoneNumber}").split(EMAIL).join("{site.email}");
+      c.value = c.value.replace(/\{/g, "&#123;").replace(/\}/g, "&#125;").replace(PIKE_PHONE, "{site.phoneNumber}").replace(MONT_PHONE, "{mont.phoneNumber}").split(EMAIL).join("{site.email}");
       return true;
     }
     if (c.type !== ELEMENT_NODE) return true;
@@ -87,7 +91,8 @@ function clean(n) {
     if (a.style) a.style = a.style.replace(/https:\/\/cdn\.prod\.website-files\.com\/[0-9a-f]+(?:\/|%2F)[0-9a-f]+_([^&"')]+)/g, (_, f) => `/images/site/${decodeURIComponent(f)}`);
     if (a.href) {
       a.href = a.href.replace(/^https:\/\/(?:www\.)?partnersforpetsal\.com(?=\/|$)/, "") || "/";
-      if (PRACTICE_TELS.includes(a.href)) a.href = "__TEL__";
+      if (PIKE_TELS.includes(a.href)) a.href = "__TEL__";
+      else if (MONT_TELS.includes(a.href)) { a.href = "__MTEL__"; a["data-tel-external"] = ""; }
       else if (a.href.startsWith("tel:")) a["data-tel-external"] = ""; // another organization's number (check:links skips it)
       if (a.href === "mailto:" + EMAIL) a.href = "__MAILTO__";
     }
@@ -109,6 +114,7 @@ let out = (root.children || []).map((c) => renderSync(c)).join("");
 out = out
   .replace(/<__stop name="([^"]+)"><\/__stop>/g, "\n<!-- SHARED:$1 -->\n")
   .replace(/href="__TEL__"/g, "href={tel}")
+  .replace(/href="__MTEL__"/g, "href={montTel}")
   .replace(/href="__MAILTO__"/g, "href={mailto}")
   // Astro treats void-element syntax strictly; normalise self-closing tags.
   .replace(/<(img|br|input|hr|meta|link|source)([^>]*?)\s*\/?>/g, "<$1$2 />")

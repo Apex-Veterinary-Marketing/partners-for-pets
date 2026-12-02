@@ -45,7 +45,8 @@ html = html.replace(/<form id="([^"]*)"/g, '<form data-mailto-form id="$1"');
 
 const meta = (re) => (html.match(re)?.[1] ?? "").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 const title = meta(/<title>([^<]*)<\/title>/);
-const desc = meta(/<meta content="([^"]*)" name="description"/).replace(/\(?334\)?[\s.-]*(?:218[\s.-]*4500|264[\s.-]*2414)/g, "(334) 218-4500");
+// (kept as live: each location's pages name their own number)
+const desc = meta(/<meta content="([^"]*)" name="description"/);
 const bodyClass = html.match(/<body class="([^"]*)"/)?.[1];
 const tmp = path.join(os.tmpdir(), `gen-${process.pid}.html`);
 fs.writeFileSync(tmp, html);
@@ -89,6 +90,7 @@ if (og && !og.includes("62fa4d35ed31ce5e2473e151_Open%20Graph%20Partners%20For%2
 const js = (s) => JSON.stringify(s);
 const rel = (to) => path.relative(path.dirname(out), to).split(path.sep).join("/");
 const usesTel = body.includes("{tel}");
+const usesMont = /\{mont(Tel|\.)/.test(body); // Montgomery's own number (src/data/montgomery.ts)
 const usesMail = body.includes("{mailto}");
 const usesSite = usesTel || usesMail || body.includes("site.");
 const front = [
@@ -97,9 +99,11 @@ const front = [
   `import BaseLayout from "${rel("src/layouts/BaseLayout.astro")}";`,
   body.includes("<GfEmbed ") && `import GfEmbed from "${rel("src/components/GfEmbed.astro")}";`,
   usesSite && `import { getSiteInfo } from "${rel("src/lib/data/site")}";`,
-  usesTel && `import { phoneHref } from "${rel("src/lib/utils/phone")}";`,
+  usesMont && `import { montgomeryInfo as mont } from "${rel("src/data/montgomery")}";`,
+  (usesTel || usesMont) && `import { phoneHref } from "${rel("src/lib/utils/phone")}";`,
   usesSite && "\nconst site = await getSiteInfo();",
   usesTel && "const tel = phoneHref(site);",
+  usesMont && "const montTel = phoneHref(mont);",
   usesMail && "const mailto = `mailto:${site.email}`;",
 ].filter(Boolean).join("\n");
 const props = [

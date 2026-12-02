@@ -91,7 +91,7 @@ export const siteInfo: SiteInfo = {
   phoneNumber: "(334) 218-4500",
   // Call-tracking number: every tel: link dials it (phoneHref).
   callTrackingNumber: "+13344215170",
-  address: "11123 Chantilly Parkway Unit G",
+  address: "11123 Chantilly Parkway Unit G,", // trailing comma as in the Webflow record (schema strips it)
   addressLine2: "Pike Road, AL 36064",
   addressLocality: "Pike Road",
   addressRegion: "AL",

@@ -47,5 +47,9 @@
 // placeholder instead — safe to fill these in one at a time during client
 // intake, never blocks a build.
 export const gravityFormEmbeds: Record<string, string> = {
+  // Partners for Pets: GF 1098 "How'd We Do?" — the same form the footer popup
+  // ("What Can We Improve?", GfEmbed.astro) embeds. class "gfiframe": the
+  // WebflowInteractions runtime grows it to the form's height.
+  "reputation-feedback": `<iframe src="https://onboarding.apexveterinarymarketing.com/gfembed/?f=1098" title="How'd We Do?" width="100%" height="420" frameborder="0" loading="lazy" class="gfiframe"></iframe>`,
   // contact: `<iframe src="https://example.com/embed/contact-form/" title="Contact form" loading="lazy" style="width:100%;border:0;min-height:32rem;"></iframe>`,
 };

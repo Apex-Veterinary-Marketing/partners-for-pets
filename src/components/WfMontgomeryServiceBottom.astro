@@ -5,11 +5,11 @@
 // hours, the empty After Hours, social links, map). On live these sit OUTSIDE
 // .content (between it and the footer); .content has no styles, so rendering
 // them inside the page is identical. Ported by scripts/webflow-replica/port.mjs.
-import { getSiteInfo } from "../lib/data/site";
+import { montgomeryInfo as mont } from "../data/montgomery";
 import { phoneHref } from "../lib/utils/phone";
 
-const site = await getSiteInfo();
-const tel = phoneHref(site);
+// Live binds this block to Practice Info- Montgomery: Montgomery's own number.
+const montTel = phoneHref(mont);
 ---
 <div class="deco-section">
 <div class="container w-container">
@@ -32,7 +32,7 @@ const tel = phoneHref(site);
 <div class="location-info-grid">
 <div class="location-info-block">
 <h3 class="location-info-heading">Phone</h3>
-<a href={tel} class="link-text">{site.phoneNumber}</a></div>
+<a href={montTel} data-tel-external class="link-text">{mont.phoneNumber}</a></div>
 <div id="office-hours" class="location-info-block">
 <h3 class="location-info-heading">Address</h3>
 <a href="#" class="link-text w-inline-block">

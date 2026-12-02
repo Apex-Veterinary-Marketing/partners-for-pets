@@ -4,10 +4,12 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import GfEmbed from "../../components/GfEmbed.astro";
 import { getSiteInfo } from "../../lib/data/site";
+import { montgomeryInfo as mont } from "../../data/montgomery";
 import { phoneHref } from "../../lib/utils/phone";
 
 const site = await getSiteInfo();
 const tel = phoneHref(site);
+const montTel = phoneHref(mont);
 ---
 
 <BaseLayout title={"General Information Request Montgomery"} titleTemplate="full" description={"Do You Have General Questions About Your Pet's Health? We Provide Exceptional Veterinary Care Services in Pike Road, AL And Can Answer Any Question."} contentClass="content" location="montgomery">
@@ -60,7 +62,7 @@ const tel = phoneHref(site);
 <div class="location-info-grid">
 <div class="location-info-block">
 <h3 class="location-info-heading">Phone</h3>
-<a href={tel} class="link-text">{site.phoneNumber}</a></div>
+<a href={montTel} class="link-text" data-tel-external="">{mont.phoneNumber}</a></div>
 <div id="office-hours" class="location-info-block">
 <h3 class="location-info-heading">Address</h3>
 <a href="#" class="link-text w-inline-block">

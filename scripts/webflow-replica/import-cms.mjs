@@ -27,15 +27,13 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace
 const small = JSON.parse(fs.readFileSync(path.join(srcDir, "small.json"), "utf8"));
 const FILES = { services: "services", "services-montgomery": "services-montgomery", blogs: "blogs" };
 const load = (n) => (FILES[n] ? JSON.parse(fs.readFileSync(path.join(srcDir, `${FILES[n]}.json`), "utf8")) : small[n]).filter((i) => i.lastPublished && !i.isArchived);
-// Client instruction (2026-11-21): one practice number everywhere — shown as
-// (334) 218-4500, dialing the call-tracking number +13344215170 (site.ts;
-// the Webflow Practice Information values — client, 2026-12-01).
+// Two locations, two Webflow records (client, 2026-12-01): Pike Road (334) 218-4500
+// dials its tracking number +13344215170 (site.ts); Montgomery (334) 264-2414 dials
+// +13343669961 (montgomery.ts). Text is kept exactly as written in Webflow; only
+// call links are corrected, each to its own location's tracking number.
 const TEL = "tel:+13344215170";
-const PHONE_SHOWN = "(334) 218-4500";
-
-// every text field (titles, meta descriptions, summaries) shows the one practice number
-const showPhone = (s) => s.replace(/\(?334\)?[\s.-]*(?:218[\s.-]*45(?:00|17)|264[\s.-]*2414)/g, PHONE_SHOWN);
-const q = (s) => JSON.stringify(typeof s === "string" ? showPhone(s) : s ?? "");
+const MONT_TEL = "tel:+13343669961";
+const q = (s) => JSON.stringify(s ?? "");
 async function download(url, dir, base) {
   const ext = (decodeURIComponent(url).match(/\.(jpe?g|png|webp|avif|gif|svg)$/i)?.[1] || "jpg").toLowerCase();
   const file = `${base}.${ext}`;
@@ -51,18 +49,23 @@ async function download(url, dir, base) {
 // Rich text: practice tel: links dial site.ts's number; images on the Webflow
 // CDN become /images/site/<file> (dl-images.mjs downloads them, pass it the
 // collection dumps as sources).
-const PRACTICE = /218\D*45(?:00|17)|421\D*5170|264\D*2414|366\D*9961/; // either location's number (incl. the live typo 218-4517)
+const PIKE = /218\D*45(?:00|17)|421\D*5170/; // Pike Road (incl. the live typo 218-4517)
+const MONT = /264\D*2414|366\D*9961/; // Montgomery
 const fixTel = (html) => (html || "")
   // a live link typed as href="http://+13344215170" is a call link
   .replace(/href="https?:\/\/(\+1\d{10})\/?"/g, 'href="tel:$1"')
-  // Every call link whose text or href is a practice number dials the tracking
-  // number. The live rich text has broken hrefs (28 posts show (334) 218-4500
-  // but dial +13342184517; both spay/neuter pages dial a 760 number), so the
-  // link TEXT decides first, then the href. Anything else is another org's.
-  .replace(/<a\b([^>]*?)href="tel:([^"]*)"([^>]*)>([\s\S]*?)<\/a>/g, (m, pre, num, post, text) =>
-    PRACTICE.test(text) || PRACTICE.test(num) ? `<a${pre}href="${TEL}"${post}>${text}</a>` : `<a${pre}href="tel:${num}"${post} data-tel-external>${text}</a>`)
-  // the shown number: every spelling of either location's number
-  .replace(/\(?334\)?[\s.-]*(?:218[\s.-]*45(?:00|17)|264[\s.-]*2414)/g, PHONE_SHOWN)
+  // Every call link whose text or href is a practice number dials that
+  // location's tracking number. The live rich text has broken hrefs (28 posts
+  // show (334) 218-4500 but dial +13342184517; both spay/neuter pages dial a 760
+  // number), so the link TEXT decides first, then the href. Montgomery links are
+  // data-tel-external (check:links: site.ts's is the main number); anything
+  // else is another organization's.
+  .replace(/<a\b([^>]*?)href="tel:([^"]*)"([^>]*)>([\s\S]*?)<\/a>/g, (m, pre, num, post, text) => {
+    const loc = PIKE.test(text) ? "pike" : MONT.test(text) ? "mont" : PIKE.test(num) ? "pike" : MONT.test(num) ? "mont" : "";
+    return loc === "pike" ? `<a${pre}href="${TEL}"${post}>${text}</a>`
+      : loc === "mont" ? `<a${pre}href="${MONT_TEL}"${post} data-tel-external>${text}</a>`
+      : `<a${pre}href="tel:${num}"${post} data-tel-external>${text}</a>`;
+  })
   // links to the site itself become root-relative (they keep working on any domain)
   .replace(/href="https?:\/\/(?:www\.)?partnersforpetsal\.com(\/[^"]*)?"/g, (m, p) => `href="${p || "/"}"`)
   .replace(/https:\/\/(?:cdn\.prod\.website-files\.com|uploads-ssl\.webflow\.com)\/[0-9a-f]+\/[0-9a-f]+_([^"'\s)]+)/g, (m, f) => `/images/site/${decodeURIComponent(f)}`);

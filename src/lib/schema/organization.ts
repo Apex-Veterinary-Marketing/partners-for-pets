@@ -48,7 +48,7 @@ export async function getSiteSchemaNodes(origin: URL): Promise<Record<string, an
   // hidden address never reaches schema; locality/region/ZIP still do.
   const address = clean({
     "@type": "PostalAddress",
-    streetAddress: site.address,
+    streetAddress: site.address?.replace(/[\s,]+$/, ""), // the CMS value may end in a comma
     addressLocality: site.addressLocality,
     addressRegion: site.addressRegion,
     postalCode: site.postalCode,
