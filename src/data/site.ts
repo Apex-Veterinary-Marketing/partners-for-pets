@@ -119,7 +119,7 @@ export const siteInfo: SiteInfo = {
     "https://www.yelp.com/writeareview/biz/tMHGdhQo128Fl5Rx4fTPhg?return_url=%2Fbiz%2FtMHGdhQo128Fl5Rx4fTPhg&review_origin=biz-details-war-button",
   // Floating Google reviews badge (live footer embed).
   googleWidgetId: "ChIJbeLRFrAtjIgRukZCOEWHJ38",
-  url: "https://partnersforpetsal.com", // the live canonical host (sitemap); www also serves the site on live
+  url: "https://www.partnersforpetsal.com", // final canonical host at launch (developer, 2026-12-02); apex 301s to www
   logoColor: "/images/site/Logo_Partners_for_pets.png",
   logoWhite: "/images/site/Logo_Partners_for_pets.png",
 };
