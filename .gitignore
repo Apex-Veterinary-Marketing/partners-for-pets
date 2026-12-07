@@ -31,3 +31,5 @@ pnpm-debug.log*
 /client-docs/
 /*.docx
 /*.pdf
+
+dist-before/

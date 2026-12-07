@@ -168,3 +168,11 @@ body .uwy.userway_p1 .userway_buttons_wrapper {
     max-height: calc(100dvh - 5em);
   }
 }
+
+/* QA 2026-12-07: extra H1s (same as Webflow) demoted to h2.qa-h1. :where() keeps this at
+   element specificity, so it only replaces the base h1/h2 sizes and every Webflow class rule
+   still wins, exactly as it did on the h1. */
+h2:where(.qa-h1) {
+  font-size: 3em;
+  line-height: 1;
+}

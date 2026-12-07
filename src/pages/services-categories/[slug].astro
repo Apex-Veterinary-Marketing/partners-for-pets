@@ -41,7 +41,7 @@ const services = (await getAllServices())
 <a href={`/services/${s.id}`} class="service-link-block w-inline-block">
 <div class="service-link-icon-wrapper">
 {s.data.serviceIcon && <img src={s.data.serviceIcon.src} loading="lazy" alt="" class="graphic-icon service-link-icon" />}</div>
-<h1 class="service-link-heading">{s.data.name}</h1>
+<h2 class="service-link-heading qa-h1">{s.data.name}</h2>
 <div class="button button-color service-link-button">Learn More</div></a></div>))}</div>
 ) : (
 <div class="w-dyn-empty">

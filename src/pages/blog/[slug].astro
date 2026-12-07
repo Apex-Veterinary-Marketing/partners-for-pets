@@ -4,9 +4,10 @@
 // title, (empty) author line + the post date (its Date field, else Published On),
 // the thumbnail, the body, then "Our Latest Stories" — the 3 newest posts by Date
 // (this one marked current), cards with their summaries (added on live 2026-12-01).
-// Like live, the page title is the site name and there's no meta description
-// (the template's SEO settings are empty; the CMS Title Tag / Meta Description
-// fields are unused on live). The share image is the post thumbnail (live has none).
+// Live's template had empty SEO settings (every post titled just "Partners for Pets", no
+// meta description). QA 2026-12-07: title is now "<post name> | Partners for Pets" (the CMS
+// Title Tag field is too messy to use: cut off at 60 chars, addresses pasted in), and the
+// description is the CMS Meta Description. The share image is the post thumbnail (live has none).
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import WfBlogCard from "../../components/WfBlogCard.astro";
 import { getAllPosts } from "../../lib/data/blog";
@@ -22,12 +23,15 @@ export async function getStaticPaths() {
 const { post, latest } = Astro.props;
 const site = await getSiteInfo();
 const d = post.data;
+// QA 2026-12-07: the post body opens with its own <h1> (same text), so the template title
+// becomes a look-alike h2 to keep one H1 per page.
+const bodyHasH1 = /<h1[\s>]|^#\s/m.test(post.body ?? "");
 ---
 
-<BaseLayout title={site.practiceName} titleTemplate="full" description="" ogImage={d.postThumbnail} ogImageAlt={d.thumbnailAlt} ogType="article" contentClass="content">
+<BaseLayout title={d.name} description={d.metaDescription || d.postSummary || ""} ogImage={d.postThumbnail} ogImageAlt={d.thumbnailAlt} ogType="article" contentClass="content">
 <div class="general-section">
 <div class="container w-container">
-<h1 class="text-center">{d.name}</h1>
+{bodyHasH1 ? <h2 class="text-center qa-h1">{d.name}</h2> : <h1 class="text-center">{d.name}</h1>}
 <div data-ix="up" data-ix-delay="1450" data-ix-min="768" class="post-metadata-wrapper">
 <div class="author-wrapper">
 <div class="author-text-block">
